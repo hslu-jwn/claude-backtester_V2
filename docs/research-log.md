@@ -2361,3 +2361,7 @@ strategies prefer opposite regimes, which is the kind of pair the portfolio look
 - Audit A3 (Opus, shared code under the user's 10-hour go): `crypto_carry --forward` now stops when a live member
   lacks its entry / exit price day (download gap) instead of logging the week with it dropped; research runs unchanged
   (golden tests pass). Real forward run today: 0 weeks, nothing written.
+- Opus checked (2026-11-28, inline): card-5 book and I-134 / I-135 checks clean (Monday pairing, previous-close VIX
+  split, inner month join). T-09 / T-19 were built 2026-10-23 (84ce14a), ideas table fixed. Open ROADMAP items are
+  user-gated or deferred (Phase 5, V2.7, B4, two-leg 2b / 2c): not started. Audit of the live-verdict screens (I-109,
+  I-73 / S19, shelf rows) runs on a Sonnet subagent, read-only; Opus verifies every finding.
