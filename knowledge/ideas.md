@@ -1795,6 +1795,14 @@ statistic) and `shelf_i109_ief` (IEF raw) from the 2026-11 month-end; complete m
 **Venue (decided by the user 2026-11-18):** CME Micro 10-Year Yield futures (10Y, $10 per bp), 1-3 contracts, held in
 the next-month contract. Per micro on DGS10 windows: net ~$16-21 a month-end, sd ~$90-96 (research-log 2026-11-18).
 
+**I-109 audit note (2026-11-28, Sonnet subagent, numbers re-run by Opus; verdict unchanged):** the live Micro 10Y
+yield future pays the **raw** yield move, not the registered excess (which adds back the month's other-day drift). Raw,
+net of 2 bp: development 380 months +17.2 bp, t 4.33; test 61 months +14.4 bp, t 1.49 (excess +25.0, t 2.15). Had raw
+been the gated statistic, test gate (2) t >= 1.5 would have missed by 0.01; the registered PASSED stands (M5: the
+registered statistic decides). Plan live on raw, shrunk (M10 x0.65): ~+10 bp per month-end per 10-year duration,
+~$10 per micro. IEF excess (diagnostic only) is inflated by undividend-adjusted Alpaca closes (ex-day in days 1-3);
+the IEF raw gate is unaffected.
+
 **I-109 implementation notes (R5, lead review A file 09 / 15, 2026-11-26; the live plan is unchanged):**
 - Early closes: the order calendar (`research/screens/2026-11-19_i109_order_calendar.py`) flags SIFMA's usual 2 p.m.
   early-close days; on them the order goes in before 11 a.m. ET (the micro settles on the 11 a.m. fix, per review A,

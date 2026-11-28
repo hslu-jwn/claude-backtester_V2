@@ -46,6 +46,8 @@ Read first in every session; rewritten at every `End.` (about 60 lines, current 
 
 0. ~~Scheduled task edit~~ done by Opus 2026-11-28 (the user's go): step 5 now runs I-134 / I-135 download + check,
    the I-147 canary + forward and the forward book report; steps 3-4 skip crypto logs on the late-archive guard.
+0b. **Info for the I-109 live plan (2026-11-28 audit):** the yield future earns the raw window move: test net +14.4 bp
+   (t 1.49), not the registered +24.9; plan ~+10 bp (~$10) per micro and month-end after shrink. Verdict unchanged.
 1. **Codex:** tell Opus when it is back.
 2. **R12 (the user only):** Swiss tax check of goal-2 derivative streams (ESTV KS 36); SSRN 7601879 PDF by hand (I-109
    legs); reopen Databento / HyroTrader only if wanted.

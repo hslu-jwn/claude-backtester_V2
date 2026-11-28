@@ -2365,3 +2365,7 @@ strategies prefer opposite regimes, which is the kind of pair the portfolio look
   split, inner month join). T-09 / T-19 were built 2026-10-23 (84ce14a), ideas table fixed. Open ROADMAP items are
   user-gated or deferred (Phase 5, V2.7, B4, two-leg 2b / 2c): not started. Audit of the live-verdict screens (I-109,
   I-73 / S19, shelf rows) runs on a Sonnet subagent, read-only; Opus verifies every finding.
+- Live-verdict audit (Claude Sonnet subagent, read-only, ~25 tool calls; Opus re-ran the I-109 numbers): no bias in
+  I-73 / S19, I-84, I-98, I-100, H11, I-71. I-109: the registered excess statistic passed (t 2.15) but the tradable raw
+  window is +14.4 bp, t 1.49; verdict stands (M5), live plan on raw (~+10 bp a month-end after shrink), card note,
+  HANDOFF Open 0b. IEF excess diagnostic inflated by unadjusted dividends (report only).

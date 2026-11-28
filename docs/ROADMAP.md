@@ -340,6 +340,10 @@ strategy with all metrics; the user decides later.
   funding completeness; a live member (funding still printing) whose M1 entry or exit day is missing was dropped by
   the frozen delisting rule and the week logged for good. **Fixed 2026-11-28:** forward mode stops with the members'
   names; research runs with `--end` keep the frozen drop rule (test `test_forward_refuses_a_live_member_without_price_bars`).
+- **A4 I-109 raw vs excess (no code change):** the registered test statistic was excess (t 2.15); the tradable raw
+  window is +14.4 bp, t 1.49. Verdict stands; live expectations use raw (ideas.md › I-109 audit note). The 2021-09
+  partial month was already recorded 2026-11-17. Sonnet subagent found no bias in I-73 / S19, I-84, I-98, I-100,
+  H11, I-71 (survivorship of the 17-coin S19 list not sizable).
 - Checked, no finding: I-78 signal windows, funding signs and hold windows (S20 book, I-78, I-147 each consistent with
   its own hold), t-stats, O'Brien-Fleming boundaries in shelf `status`, I-147 buffer and delisting handling,
   `forward_log.append`. Not read: the other ~80 screens behind closed verdicts, card 5, I-134 / I-135.
