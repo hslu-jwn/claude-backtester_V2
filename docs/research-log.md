@@ -2369,3 +2369,8 @@ strategies prefer opposite regimes, which is the kind of pair the portfolio look
   I-73 / S19, I-84, I-98, I-100, H11, I-71. I-109: the registered excess statistic passed (t 2.15) but the tradable raw
   window is +14.4 bp, t 1.49; verdict stands (M5), live plan on raw (~+10 bp a month-end after shrink), card note,
   HANDOFF Open 0b. IEF excess diagnostic inflated by unadjusted dividends (report only).
+- H11 clock check (Opus): 2025-03 / 04 trades enter 03:00 and exit 09:55 Tokyo, long; missing Mon 03-10 and Mon 03-31
+  (last calendar day) are the spec's Monday exclusion, not a bug.
+- **Auto decision 3 (2026-11-28):** stop the run until the 2026-12-03 forward rows. Alternative: a fourth harvest batch
+  (three batches T0154-T0171 gave no card) or user-gated ROADMAP items. Why: no step left with a real expected value;
+  free-data ideas on every venue are mined (HANDOFF reading), the audit is done (A1, A3 fixed; A4 noted).
