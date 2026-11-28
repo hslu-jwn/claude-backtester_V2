@@ -2391,3 +2391,5 @@ strategies prefer opposite regimes, which is the kind of pair the portfolio look
   on an assumed count. Why: pass chance swings from 3 % to 98 % with the unknown count; the census reads no price.
 - I-150 census (2026-11-29, return-blind): 1,395 Nasdaq threshold files; 62 top-1,000 exits on 61 dates, 48 entries in
   development. **PARKED on M4**, no price read. Batch T0172-T0177 ends with no live card.
+- **The user, 2026-11-29: "keep running like I said, I want you to work nonstop for a few hours"**: no pause offers
+  until the user says otherwise; harvest batches and their follow-ups continue back to back.
