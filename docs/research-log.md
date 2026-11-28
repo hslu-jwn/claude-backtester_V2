@@ -2356,3 +2356,5 @@ strategies prefer opposite regimes, which is the kind of pair the portfolio look
   --forward`, shelf `log` and I-147 `forward` when a symbol's klines or funding end on the month end before the newest
   month (late archive); today's data has none. A2 withdrawn on re-check (the gate is False with --skip-integrity, an
   existing test asserts it). Full suite 6,113 passed, 14 skipped, 4 xfailed; ruff clean. Opus inline, no worker.
+- **The user, 2026-11-28: "keep working, always choose your pick, except for critical calls"** for ~10 hours; answers:
+  task edit yes, shared code without asking yes (no defaults, no live/), one-time test by Opus yes (HANDOFF › Accepted).

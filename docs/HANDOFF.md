@@ -28,6 +28,10 @@ Read first in every session; rewritten at every `End.` (about 60 lines, current 
 
 ## Accepted / decided by the user (do not ask again; older ones in git history)
 
+- 2026-11-28 (10-hour auto run): Opus may (1) edit the scheduled task `monthly-forward-logs` (I-134 / I-135 /
+  I-147 steps), (2) change shared code (analytics/, tools/, data/ readers, gates) without asking, never defaults or
+  live/, each change tested, committed and sent on Telegram, (3) run a one-time test itself for a candidate that
+  passes every pre-registered development gate. Opus takes its own pick otherwise.
 - 2026-11-28: "Wait for 12-03 rows": no new lever before the forward rows. I-149 (S20 on BTC-quoted spot 2018-19)
   parked on power, no return read.
 - 2026-11-27: R11 / R12 picks 1-5 ("yes"): M13 rule P, I-147 forward composite, forward book, goal-1 freeze;
