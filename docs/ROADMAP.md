@@ -323,3 +323,19 @@ strategy with all metrics; the user decides later.
 - Telegram only for: a decision on rules / defaults / risk, a blocker Codex can't solve, a
   crash or long pause of the loop / queue, a very promising strategy; plus one short evening
   summary while research runs.
+
+### Audit of research screens and gates (Opus, `/ponytail-audit`, 2026-11-28; findings, not yet fixed)
+- ☐ **A1 Late archive counted as delisting (forward logs).** Strategy 20 (`tools/crypto_flow.py`), the shelf crypto rows
+  (I-84, I-98, I-100 via `i78.week_rows`) and I-147 take each member's exit from its last cached bar (spec A4: delisted
+  = last close) and cut weeks at the newest day of *any* symbol. If Binance publishes one symbol's monthly zip late,
+  that member's file ends on a month end, its week is priced at the old close (and its funding is undercounted), and
+  the wrong row is written to an append-only log; the next run then stops with "data changed". Fix: one shared check
+  in `data/binance_wide.py` run before every forward write: refuse (and say "rerun later") when a symbol with a bar in
+  the newest month's previous month ends exactly on that month's last day while the universe has later days, for
+  klines and funding files. One test with a lagging fixture symbol. Shared code: needs the user's ok before 12-03.
+- ☐ **A2 `gates.py --skip-integrity` can print "advances".** With `integrity_max_gap` set and the flag given, the
+  integrity gate is null and skipped, so a cell advances unchecked; only `gates.json` notes it. Fix: verdict
+  `advances_unchecked` when integrity was skipped (two lines, one test).
+- Checked, no finding: I-78 signal windows, funding signs and hold windows (S20 book, I-78, I-147 each consistent with
+  its own hold), t-stats, O'Brien-Fleming boundaries in shelf `status`, I-147 buffer and delisting handling,
+  `forward_log.append`. Not read: the other ~80 screens behind closed verdicts, `crypto_carry.py`, card 5, I-134 / I-135.

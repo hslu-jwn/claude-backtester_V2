@@ -2349,3 +2349,6 @@ strategies prefer opposite regimes, which is the kind of pair the portfolio look
   IEF reproduce their registered numbers), shelf status OK, I-134 / I-135 selfcheck OK, I-147 canary OK (I-78 186 w,
   +145.0, t 3.24), FB-254 and card-5 boundaries print, forward book report runs (0 rows). No file changed. Still open:
   the scheduled task has no I-134 / I-135 / I-147 step (HANDOFF Open 0).
+- Audit of research screens (Opus, the user's pick 2026-11-28): two findings into ROADMAP › Audit of research screens:
+  A1 a late Binance monthly archive is counted as a delisting in every crypto forward log (fix needs shared code,
+  the user's ok); A2 `gates.py --skip-integrity` can report "advances". No recorded verdict is changed by either.
