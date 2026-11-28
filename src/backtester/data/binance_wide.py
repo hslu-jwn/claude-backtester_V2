@@ -15,7 +15,7 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 import zipfile
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -85,6 +85,25 @@ def read_funding(symbol: str, roots: Sequence[Path] = ROOTS) -> pd.Series:
 def symbols(roots: Sequence[Path] = ROOTS) -> list[str]:
     """Sorted union of daily CSV stems across roots."""
     return sorted({p.stem for root in roots for p in (root / "klines_1d").glob("*.csv")})
+
+
+def lagging(klines: Mapping, funding: Mapping) -> list[str]:
+    """Symbols whose klines or funding end on the last day of the month before the universe's newest month.
+
+    Monthly archives end on month ends, so such a file is a zip Binance has not published yet, not a delisting;
+    a forward log priced on it would hold a wrong, permanent row (ROADMAP › Audit of research screens A1).
+    shortcut: a real delisting on exactly that day is refused too; rerun once the next month is out, it then ages out.
+    """
+    def day(t):  # UTC-aware (data layer) or naive UTC (screens) -> naive day
+        return pd.Timestamp(t).tz_localize(None).normalize()
+
+    lasts = {s: d.index[-1] for s, d in klines.items() if len(d)}
+    if not lasts:
+        return []
+    cut = max(map(day, lasts.values())).replace(day=1) - pd.Timedelta(days=1)
+    out = {s for s, t in lasts.items() if day(t) == cut}
+    out |= {s for s, f in funding.items() if s in lasts and f is not None and len(f) and day(f.index[-1]) == cut}
+    return sorted(out)
 
 
 def _fetch(url: str, params: dict | None = None) -> bytes:

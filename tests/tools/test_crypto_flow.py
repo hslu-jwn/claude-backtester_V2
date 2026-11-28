@@ -216,3 +216,17 @@ def test_golden_anchor_tuesday():
     assert len(net) == 188
     assert abs(net.mean() - 113.8) < 0.05
     assert abs(net.mean() / net.std(ddof=1) * np.sqrt(len(net)) - 2.59) < 0.005
+
+
+def test_forward_refuses_a_late_monthly_archive(tmp_path, monkeypatch):
+    """ROADMAP audit A1: no forward row is priced on a symbol whose newest month is missing."""
+    k, f = fixture_book()
+    newest = max(d.index[-1] for d in k.values())
+    cut = newest.normalize().replace(day=1) - pd.Timedelta(days=1)
+    s = next(iter(k))
+    k[s] = k[s][k[s].index <= cut]
+    monkeypatch.setattr(tool, "load", lambda: (k, f))
+    monkeypatch.setattr(tool, "FORWARD_DIR", tmp_path)
+    with pytest.raises(SystemExit) as exc:
+        tool.main(["--forward", "--out", str(tmp_path)])
+    assert exc.value.code == 1 and not list(tmp_path.glob("*.csv"))

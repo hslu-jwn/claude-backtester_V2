@@ -283,6 +283,8 @@ def main(argv):
     i78 = _i78()
     i78.END = pd.Timestamp("2100-01-01")
     k, fund = i78.load(binance_wide.ROOTS)
+    if late := binance_wide.lagging(k, fund):  # ROADMAP audit A1
+        sys.exit(f"monthly archive not yet published for {', '.join(late)}; rerun later, nothing logged")
     return forward(k, fund, spot_flows())
 
 

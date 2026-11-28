@@ -2352,3 +2352,7 @@ strategies prefer opposite regimes, which is the kind of pair the portfolio look
 - Audit of research screens (Opus, the user's pick 2026-11-28): two findings into ROADMAP › Audit of research screens:
   A1 a late Binance monthly archive is counted as a delisting in every crypto forward log (fix needs shared code,
   the user's ok); A2 `gates.py --skip-integrity` can report "advances". No recorded verdict is changed by either.
+- Audit fixes (the user: "Yes, fix both", 2026-11-28): A1 fixed, shared `binance_wide.lagging` stops `crypto_flow
+  --forward`, shelf `log` and I-147 `forward` when a symbol's klines or funding end on the month end before the newest
+  month (late archive); today's data has none. A2 withdrawn on re-check (the gate is False with --skip-integrity, an
+  existing test asserts it). Full suite 6,113 passed, 14 skipped, 4 xfailed; ruff clean. Opus inline, no worker.

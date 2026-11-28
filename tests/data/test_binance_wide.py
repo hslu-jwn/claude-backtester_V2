@@ -254,3 +254,38 @@ def test_microsecond_spot_times_are_read_as_milliseconds():
     d = data._csv(raw, data.KCOLS)
     assert d.open_time.tolist() == [1790812800000, 1704067200000]
     assert d.close_time.tolist()[0] == 1790899199999
+
+
+def _days(last, n=40):
+    return pd.DataFrame({"close": 1.0}, index=pd.date_range(end=last, periods=n, freq="D", tz="UTC"))
+
+
+def _settlements(last_day):
+    return pd.Series(0.0001, index=pd.date_range(end=f"{last_day} 16:00", periods=30, freq="8h", tz="UTC"))
+
+
+def test_lagging_flags_a_late_monthly_archive_not_old_delistings():
+    """ROADMAP audit A1: a file ending on the month end before the newest month is a late archive."""
+    klines = {
+        "AAAUSDT": _days("2026-11-30"),
+        "LATEUSDT": _days("2026-10-31"),  # November zip not yet published
+        "OLDUSDT": _days("2023-05-31"),  # delisted long ago, on a month end: not flagged
+        "MIDUSDT": _days("2026-10-17"),  # delisted inside October: a real delisting
+        "FUNDUSDT": _days("2026-11-30"),
+    }
+    funding = {
+        "AAAUSDT": _settlements("2026-11-30"),
+        "LATEUSDT": _settlements("2026-10-31"),
+        "OLDUSDT": _settlements("2023-05-31"),
+        "MIDUSDT": _settlements("2026-10-17"),
+        "FUNDUSDT": _settlements("2026-10-31"),  # klines current, funding zip late
+    }
+    assert data.lagging(klines, funding) == ["FUNDUSDT", "LATEUSDT"]
+
+
+def test_lagging_naive_index_none_funding_and_empty():
+    k = {"AAAUSDT": _days("2026-11-30"), "LATEUSDT": _days("2026-10-31")}
+    k = {s: d.tz_localize(None) for s, d in k.items()}  # the I-78 screen's naive days
+    assert data.lagging(k, {"AAAUSDT": None}) == ["LATEUSDT"]
+    assert data.lagging({}, {}) == []
+    assert data.lagging({"AAAUSDT": _days("2026-11-30")}, {"AAAUSDT": pd.Series(dtype=float)}) == []

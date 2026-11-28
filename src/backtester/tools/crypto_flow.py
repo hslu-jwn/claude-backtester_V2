@@ -234,8 +234,11 @@ def main(argv: list[str] | None = None) -> None:
             last_month = datetime.now(UTC).date().replace(day=1) - timedelta(days=1)
             binance_wide.update(binance_wide.ROOTS[-1], last_month.strftime("%Y-%m"))
         config = LIQUID if args.liquid else DEFAULT
+        klines, funding = load()
+        if args.forward and (late := binance_wide.lagging(klines, funding)):
+            raise ValueError(f"monthly archive not yet published for {', '.join(late)}; rerun later")
         trades, legs = anchored_weeks(
-            *load(), args.anchor, start, args.end, config, complete_only=args.forward
+            klines, funding, args.anchor, start, args.end, config, complete_only=args.forward
         )
         if args.forward:
             append_forward(forward_path(args.liquid, args.anchor), trades)

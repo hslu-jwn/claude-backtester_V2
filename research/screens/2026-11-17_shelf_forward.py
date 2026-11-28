@@ -474,6 +474,8 @@ def log():
     d84 = canary()
     end = max(binance_wide.read_klines("BTCUSDT").index).tz_localize(None).normalize()
     k, fund = crypto_data(end, binance_wide.ROOTS)
+    if late := binance_wide.lagging(k, fund):  # ROADMAP audit A1
+        sys.exit(f"monthly archive not yet published for {', '.join(late)}; rerun later, nothing logged")
     spot = spot_frames([SPOT_DEV, SPOT_FWD / "klines_1d"])
     for name, rows in (
         ("i100", rows_i100(k, fund, CRYPTO_START)),
