@@ -44,9 +44,8 @@ Read first in every session; rewritten at every `End.` (about 60 lines, current 
 
 ## Open (needs the user)
 
-0. **Scheduled task edit:** add to `monthly-forward-logs` step 5: `research/screens/2026-11-19_i134_i135_forward_checks.py
-   download`, then `... check`, and after the Binance update `research/screens/2026-11-27_i147_composite_forward.py
-   forward` (I-147), or allow Opus's edit (the classifier blocked it).
+0. ~~Scheduled task edit~~ done by Opus 2026-11-28 (the user's go): step 5 now runs I-134 / I-135 download + check,
+   the I-147 canary + forward and the forward book report; steps 3-4 skip crypto logs on the late-archive guard.
 1. **Codex:** tell Opus when it is back.
 2. **R12 (the user only):** Swiss tax check of goal-2 derivative streams (ESTV KS 36); SSRN 7601879 PDF by hand (I-109
    legs); reopen Databento / HyroTrader only if wanted.
