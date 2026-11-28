@@ -188,3 +188,25 @@ def test_cost_matches_the_engine_fee():
     from backtester.strategy.crypto_carry.book import DEFAULT
 
     assert DEFAULT.cost_bp == pytest.approx(2 * 2 * BINANCE_TAKER_FEE * 1e4)
+
+
+def test_forward_refuses_a_live_member_without_price_bars(tmp_path):
+    """ROADMAP audit A3: a live member (funding still printing) with a missing price day is a gap in our download,
+    not a delisting; the forward week must not be logged with that member dropped."""
+    monday = datetime(2026, 1, 5, tzinfo=UTC)
+    exit_ = monday + timedelta(days=7, minutes=-1)
+    symbols = tuple(str(i) for i in range(9))
+    funding = {}
+    for i, sym in enumerate(symbols):
+        days = [(monday.date(), "00:00", 100.0)] + ([] if sym == "8" else [(exit_.date(), "23:58", 101.0)])
+        for day, hhmm, price in days:
+            write_atomic(m1((hhmm, price, price, price, price, 1.0, 0.0), day=str(day)), cache_path(tmp_path, sym, day))
+        funding[sym] = funding_from_rows(
+            [(monday - timedelta(hours=h), (i + 1) * 0.0001) for h in range(0, 31 * 24 + 1, 8)] + [(exit_, 0.0001)]
+        )
+    sources = SymbolSources.single(tmp_path, symbols)
+    with pytest.raises(ValueError, match="8"):
+        tool.compute_weeks(funding, sources, monday.date())
+    # research runs with an explicit end keep the frozen drop rule
+    trades, legs, _ = tool.compute_weeks(funding, sources, monday.date(), date(2026, 1, 11))
+    assert len(trades) == 1 and any(r["dropped"] and r["symbol"] == "8" for r in legs)

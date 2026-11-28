@@ -128,6 +128,11 @@ def compute_weeks(
                     closes[bar] = float(data.close[idx])
             prices[sym] = closes
         result = week_result(monday, signals, prices, funding, config)
+        # A live member (funding still printing) without its price bars is a gap in our download, not a
+        # delisting: never log that week with the member dropped (ROADMAP › Audit of research screens A3).
+        gaps = sorted(r["symbol"] for r in result.legs if r["dropped"] and r["symbol"] in live)
+        if require_complete and gaps:
+            raise ValueError(f"price bars missing for live members {', '.join(gaps)} in week {monday.date()}")
         legs.extend(result.legs)
         if result.trade is not None:
             trades.append(result.trade)

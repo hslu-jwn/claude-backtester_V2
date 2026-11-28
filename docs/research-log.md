@@ -2358,3 +2358,6 @@ strategies prefer opposite regimes, which is the kind of pair the portfolio look
   existing test asserts it). Full suite 6,113 passed, 14 skipped, 4 xfailed; ruff clean. Opus inline, no worker.
 - **The user, 2026-11-28: "keep working, always choose your pick, except for critical calls"** for ~10 hours; answers:
   task edit yes, shared code without asking yes (no defaults, no live/), one-time test by Opus yes (HANDOFF › Accepted).
+- Audit A3 (Opus, shared code under the user's 10-hour go): `crypto_carry --forward` now stops when a live member
+  lacks its entry / exit price day (download gap) instead of logging the week with it dropped; research runs unchanged
+  (golden tests pass). Real forward run today: 0 weeks, nothing written.
