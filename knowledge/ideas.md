@@ -2585,3 +2585,27 @@ Label: replication of a passed rule on an unseen period.
   with data before 2020; weeks with a book 26 of 105 (all 2018, eligible median 32, min 23, max 52); BTC-pair volume
   fell under the 5 M USDT floor after the 2018 crash (`research/screens/2026-11-27_i149_btc_spot_presample.py coverage`).
   With I-144 this closes the 2018-2019 spot route for S20; the returns stay unlooked.
+
+### I-150 Reg SHO threshold-list exit (and entry) drift, Nasdaq-listed names in the US top-1,000 (harvest T0172, 2026-11-29; family `share_event`, 2nd row; registered before any download; Mode=auto, Opus)
+Mechanism (practitioner, CXO Advisory 2005, two blog posts, sample ~140 events each, opened by the harvest check):
+a stock enters the Reg SHO threshold list after five settlement days of large fails-to-deliver; brokers must close out
+the fails (forced buy-ins, Rule 204), and short sellers face pre-borrow rules until it exits. Claimed: "Stocks exiting
+NASDAQ's Regulation SHO threshold list showed positive returns averaging 1-4% over 1-21 days" (exits); entries also
+positive vs the Nasdaq Composite. Label PRACTITIONER, tiny sample, costs ignored. A forced counterparty (close-outs).
+- **Data:** Nasdaq's free daily threshold files (`nasdaqtrader.com/dynamic/symdir/regsho/nasdaqthYYYYMMDD.txt`,
+  Nasdaq-listed securities only), the existing Alpaca top-1,000 monthly universe (`data/cache/alpaca_meta/universe.csv`)
+  and daily bars (`data/cache/alpaca_1d`). Development 2016-04 .. 2021-09-13 only.
+- **Events:** exit = first day a top-1,000 name is absent after >= 5 listed days; entry = first listed day after >= 20
+  absent days. Member of the top-1,000 in the event month.
+- **Rule (frozen now, used only if the census passes):** long at the next open after the event file date, exit at the
+  close 21 trade days later; abnormal = return minus SPY over the same window; cost 2 x 5 bp (top-1,000 real-share).
+  Primary = exits (the larger claim); entries reported only.
+- **Census first (return-blind):** count top-1,000 exit events and independent event dates; no price after an event
+  is read. **M4:** sd assumed 1,200 bp per 21-day abnormal return, halved effect 100 bp (1-4 % halved, low end):
+  pass chance at |t| >= 3.3 is >= 15 % only from ~800 events (t 2.9 at 800). Under 800 exits: PARK on M4.
+- **Verdict if run (one look):** PASSED needs net > 0, t >= 3.3 (clustered by event date), halves 2016-18 / 2019-21
+  both > 0, doubled cost > 0, without the 2 best dates > 0. Causal check: signal = exit from the list; outcome =
+  21-day abnormal return; mechanism = close-out buying ends / short constraint lifts; confounders = small size and
+  recent crash (proxies: universe rank, 21-day past return, reported by halves); placebo = the same window starting
+  21 trade days before the exit must carry no effect.
+- **Status:** registered, nothing downloaded.
