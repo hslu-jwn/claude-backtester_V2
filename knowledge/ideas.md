@@ -2608,4 +2608,7 @@ positive vs the Nasdaq Composite. Label PRACTITIONER, tiny sample, costs ignored
   21-day abnormal return; mechanism = close-out buying ends / short constraint lifts; confounders = small size and
   recent crash (proxies: universe rank, 21-day past return, reported by halves); placebo = the same window starting
   21 trade days before the exit must carry no effect.
-- **Status:** registered, nothing downloaded.
+- **Status:** **PARKED on M4 2026-11-29 by the census, no price read:** 1,395 daily files 2016-03 .. 2021-09; development
+  top-1,000 events: 62 exits on 61 dates (35 names), 48 entries; needs ~800 exits. At 62 exits even the unhalved 4 % claim
+  gives t ~2.6 (sd 1,200 bp). Threshold-list names are almost all outside the top-1,000 (micro-caps), where our real-share
+  costs and borrow bite (`research/screens/2026-11-29_i150_regsho_census.py census`).

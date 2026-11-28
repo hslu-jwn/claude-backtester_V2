@@ -2389,3 +2389,5 @@ strategies prefer opposite regimes, which is the kind of pair the portfolio look
 - **Auto decision 5:** card I-150 Reg SHO threshold-list exits (CXO 2005, a forced close-out mechanism), registered
   before any download (6b101e2), return-blind census first, PARK on M4 under 800 top-1,000 exits. Alternative: park
   on an assumed count. Why: pass chance swings from 3 % to 98 % with the unknown count; the census reads no price.
+- I-150 census (2026-11-29, return-blind): 1,395 Nasdaq threshold files; 62 top-1,000 exits on 61 dates, 48 entries in
+  development. **PARKED on M4**, no price read. Batch T0172-T0177 ends with no live card.
