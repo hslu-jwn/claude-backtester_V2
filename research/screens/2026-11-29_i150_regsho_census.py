@@ -28,7 +28,7 @@ def download():
         if p.exists():
             continue
         r = subprocess.run(["curl", "-s", "-f", "-L", "-A", "Mozilla/5.0", "--max-time", "30", URL.format(d)],
-                           capture_output=True)
+                           check=False, capture_output=True)  # holidays answer 404: skipped
         if r.returncode == 0 and r.stdout.startswith(b"Symbol|"):
             p.write_bytes(r.stdout)
         time.sleep(1.0)
