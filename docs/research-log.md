@@ -2393,3 +2393,9 @@ strategies prefer opposite regimes, which is the kind of pair the portfolio look
   development. **PARKED on M4**, no price read. Batch T0172-T0177 ends with no live card.
 - **The user, 2026-11-29: "keep running like I said, I want you to work nonstop for a few hours"**: no pause offers
   until the user says otherwise; harvest batches and their follow-ups continue back to back.
+- Harvest batch T0178-T0183 (6 Claude Sonnet subagents): 14 raw ideas, 0 verified by the script (12 untestable on
+  "we_have", 1 schema, 1 parked), canaries pass (w19325 / w14082 found; nonsense empty). Opus read: pre-refunding
+  Treasury day (Sharpe > 4, 4 days a year) is the parked HV-T0112 lead (its sample covers our development window, 4
+  events a year); month-end Treasuries = I-109; TIC / Japan flows monthly, no rule. **Auto decision 6:** card I-151
+  dollar-volume sort (Liu-Tsyvinski-Wu) PARKED on M4 before any data (pass chance ~1.5 % in our liquid universe).
+  FRED ICE corporate index series are served for 3 years only (no corporate month-end card).

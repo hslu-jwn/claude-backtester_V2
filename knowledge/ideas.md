@@ -2612,3 +2612,13 @@ positive vs the Nasdaq Composite. Label PRACTITIONER, tiny sample, costs ignored
   top-1,000 events: 62 exits on 61 dates (35 names), 48 entries; needs ~800 exits. At 62 exits even the unhalved 4 % claim
   gives t ~2.6 (sd 1,200 bp). Threshold-list names are almost all outside the top-1,000 (micro-caps), where our real-share
   costs and borrow bite (`research/screens/2026-11-29_i150_regsho_census.py census`).
+
+### I-151 Dollar-volume level sort on Binance USDT perps (harvest T0180; family `crypto_xs_factors`; PARKED 2026-11-29 on M4 before any data look; Mode=auto, Opus)
+Liu, Tsyvinski & Wu (2019 WP, JF 2022), opened by the worker (Cowles PDF): long the lowest-volume coins, short the
+highest, "about 3 percent excess weekly returns (3.2 percent for the dollar volume)", 1,707 coins 2014-2018, no costs.
+Label PUBLISHED finding (in-sample), ADAPTATION (our liquid universe: >= 5 M USDT median quote volume, top quintile vs
+bottom, Monday open -> Sunday close, 20 bp a week). Mechanism: illiquidity / size premium (no forced counterparty).
+- **M4 (before data):** S20 development sd 611 bp a week, 186 weeks, se 45; the family has 24 rows, so |t| >= 3.5. At the
+  halved published +160 bp gross the pass chance is ~35 %, but that effect sits in micro-caps below our volume floor; in
+  the liquid universe Opus assumes <= 80 bp gross (and wider spreads on the low-volume leg): pass chance ~1.5 %.
+  **PARKED on M4**; also overlaps I-80 (volume shock) and the eligibility rule itself. No data read.
