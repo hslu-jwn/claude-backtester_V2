@@ -2374,3 +2374,18 @@ strategies prefer opposite regimes, which is the kind of pair the portfolio look
 - **Auto decision 3 (2026-11-28):** stop the run until the 2026-12-03 forward rows. Alternative: a fourth harvest batch
   (three batches T0154-T0171 gave no card) or user-gated ROADMAP items. Why: no step left with a real expected value;
   free-data ideas on every venue are mined (HANDOFF reading), the audit is done (A1, A3 fixed; A4 noted).
+
+## 2026-11-29: harvest batch T0172-T0177 (the user: "just continue"; Mode=auto)
+
+- **Auto decision 4:** run a fourth harvest batch on new data-set types (SEC FTD / Reg SHO lists, Wikipedia / GDELT /
+  patents, federal contracts / clinical trials, crypto listing events) plus the two canaries. Alternative: stop until
+  2026-12-03. Why: the user said continue; new source types not tried before.
+- Workers: 6 Claude Sonnet subagents (web, read-only); raw answers saved after every call ended; check with the
+  certifi + Avast CA bundle. 14 raw ideas: 2 verified, 2 parked (needs data), 10 rejected (9 untestable, 1 schema),
+  1 unverified source (Sonnet 7.1 %, under the 20 % bar). Canaries pass (Koijen et al. w19325 found; nonsense empty).
+- Opus read: the Wikipedia page-view change sort (Econ Letters 2024) is a near-duplicate of I-104 (killed 2026-11-17,
+  attention ratio, gross t -0.27): no card. Crypto listing drift is on the stop list (listing pump). FTD shorting needs
+  borrow costs (proprietary).
+- **Auto decision 5:** card I-150 Reg SHO threshold-list exits (CXO 2005, a forced close-out mechanism), registered
+  before any download (6b101e2), return-blind census first, PARK on M4 under 800 top-1,000 exits. Alternative: park
+  on an assumed count. Why: pass chance swings from 3 % to 98 % with the unknown count; the census reads no price.
