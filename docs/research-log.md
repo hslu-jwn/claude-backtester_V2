@@ -2406,3 +2406,6 @@ strategies prefer opposite regimes, which is the kind of pair the portfolio look
   data (pass chance ~1-5 %). Put-call 250-day rule loses above 0.25 % cost; funding tercile = I-73; hourly 7-coin
   momentum = crypto_intraday (closed); ETF flows need shares-outstanding history (not free); SKEW untestable as stated.
   Stale duplicate HV-T0086-1 closed (same paper as HV-T0072-1).
+- Harvest batch T0190-T0195 (6 Claude Sonnet subagents): 9 raw ideas, 0 verified, canaries pass. Kimchi-premium
+  reversion (Korean exchanges, KRW: not tradable for the user), pension defeasance / quarter-end repo / Fed holdings
+  (no rule or level effects): no card. Crypto forums: nothing.
