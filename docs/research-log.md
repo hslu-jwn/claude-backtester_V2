@@ -2438,3 +2438,9 @@ strategies prefer opposite regimes, which is the kind of pair the portfolio look
   cheap-minus-expensive-to-short needs proprietary lending fees; stablecoin inflows move T-bills < 1 bp.
 - I-155 follow-up (return-blind): a maker / BNB-fee variant (~19 bp) would pass the development gates, but 2024-04 ..
   2026-10 holds only 12 entries on the 5 coins: no card, no question for the user (dead at any fee level).
+- Share forward dress rehearsal (Opus, 2026-11-29): real `share_update` with the A5 / A6 fixes ran clean (forward
+  universe ends at 2026-11 as A6 intends; raw pre-market fetch works); I-105 / I-143 rows computed, **not logged**.
+  Process slip, recorded honestly: the script printed the values of the first two forward days (I-105 / I-143,
+  2026-11-18 / 19); no decision, size or rule uses them; the I-134 / I-135 / FB-254 rules stay as registered. Data
+  check of 2026-11-19 (integrity only): 998 names, 1 missing print, a broad gap-up with an intraday sell-off (median
+  name -215 bp): a real extreme day, not a data fault.
