@@ -2433,3 +2433,6 @@ strategies prefer opposite regimes, which is the kind of pair the portfolio look
 - Harvest batch T0208-T0213 **not run**: every Sonnet worker hit the account's 5-hour usage limit (resets 04:00
   Europe/Zurich); tasks stay open for a rerun, nothing saved to raw/. T0210 leads from snippets only (not opened): BIS WP
   1265 / 1270 / 1340, ECB FSR 2025-05, IMF GFSR 2026-10 ch. 3. Full suite checkpoint after A1 / A3 / A5 / A6 green.
+- Harvest batch T0208-T0213 rerun after the usage reset (6 Claude Sonnet subagents): 10 raw ideas, canaries pass. No card:
+  BIS WP 1087 cash-and-carry = I-98 (shelf); "high carry predicts crashes" states no size (BTC-only timing, low power);
+  cheap-minus-expensive-to-short needs proprietary lending fees; stablecoin inflows move T-bills < 1 bp.
