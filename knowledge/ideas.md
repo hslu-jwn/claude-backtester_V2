@@ -2673,4 +2673,8 @@ spot inventory collect; limits to arbitrage (capital, spot shorting) keep the ga
   the 2 best weeks > 0. Causal check: signal = premium d; outcome = the hedged return; mechanism = funding transfer plus
   convergence; confounders = market crashes (premium and liquidations co-move; proxy: BTC 24 h return, reported by
   sign); placebo = entries 7 days later than the signal must earn less (report only).
-- **Status:** registered, nothing downloaded.
+- **Census (2026-11-29, return-blind, `research/screens/2026-11-29_i155_perp_spot_census.py census`):** 756 entries
+  (BTC 34, ETH 59, BNB 190, DOGE 317, ADA 156), mean holds 159 / 110 / 30 / 16 / 43 h; by year 2020 405, 2021 325, 2022 8,
+  2023 18; signal-free sd of the hedged position ~39 bp a trade. M4 passes (t >> 3 at 30 bp net); the halves gate
+  (2022-23: 26 entries) is the binding one. Size note: after 2022 ~13 trades a year on 5 coins.
+- **Status:** census passed, one development look next.
