@@ -2413,3 +2413,7 @@ strategies prefer opposite regimes, which is the kind of pair the portfolio look
   spike sits at 08:00 London in both seasons (MT5 cache in true UTC). Audit timing items closed.
 - Own idea checked and dropped before a card: spot drift around Binance perp launches (short-sale constraint lifted,
   Miller 1977) uses the same events and path as I-81 (killed 2026-11-15, t 1.16); family `crypto_listing` closed.
+- Harvest batch T0196-T0201 (6 Claude Sonnet subagents): 11 raw ideas, 0 verified, canaries pass. **Auto decision 8:**
+  I-154 residual short-term reversal on real US shares PARKED on M4 before any data (2016+ sample, t ~0.75-0.9).
+  Leveraged-ETF close pressure (Fed FEDS 2013-48: 6.9 bp per 1 % S&P move) is the closed last-30-minute family; vol-
+  target deleveraging is a model, no rule; funding tercile = I-73; open-source anomaly replication page unfetchable.

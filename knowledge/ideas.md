@@ -2640,3 +2640,12 @@ points and information ratios as high as 0.79" (long-only, duration-neutral; lon
 1996-12 .. 2013-07, best case across specifications; Durham FAJ 2015 (equal-weight over 20 lookbacks) IR ~0.46.
 - **M4:** take the averaged IR 0.46, halved 0.23, over 44 FRED years: t ~1.5, pass chance ~4 %. The overlap with
   closed time-series trend (stop list) is partial. **PARKED on M4**, no data read.
+
+### I-154 Residual short-term reversal, US top-1,000 real shares (harvest T0196; family `share_reversal_real`, 4th row; PARKED 2026-11-29 on M4 before any data look; Mode=auto, Opus)
+Blitz, Huij, Lansdorp & Verbeek (EFMA 2012, "Short-term residual reversal", opened by the worker): reversal on the
+month's Fama-French residual return beats raw reversal, "more than 8 percent per annum net of trading costs" (1929+);
+Da, Liu & Schaumburg (NY Fed SR 513) and Novy-Marx (RRLP) similar. FB124 (weekly large-cap reversal on CFDs) closed on
+costs; real shares cost ~5 bp a side. Liquidity provision (no forced counterparty).
+- **M4:** venue history starts 2016 (Alpaca). Halved 4 % a year: weekly ~8 bp (sd ~175 bp of a top-1,000 decile
+  spread, ~290 weeks) t ~0.75; monthly ~33 bp (sd ~300, 66 months) t ~0.9; pass chance at |t| 3.3 under 1 %, before
+  the decay since 2010. **PARKED on M4**, no data read.
