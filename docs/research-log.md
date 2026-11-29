@@ -2430,3 +2430,6 @@ strategies prefer opposite regimes, which is the kind of pair the portfolio look
   +29.2), net +26.3, week-cluster t 4.65, halves +27.0 / +6.2 (26 trades after 2021), doubled -3.7, without 2 best
   weeks +20.7; placebo +7 days -8.8. Stop at the first failed gate, no rescue (maker fees = a new hypothesis, dev seen).
   Model: Opus inline (census + run script), Sonnet harvest worker found the paper.
+- Harvest batch T0208-T0213 **not run**: every Sonnet worker hit the account's 5-hour usage limit (resets 04:00
+  Europe/Zurich); tasks stay open for a rerun, nothing saved to raw/. T0210 leads from snippets only (not opened): BIS WP
+  1265 / 1270 / 1340, ECB FSR 2025-05, IMF GFSR 2026-10 ch. 3. Full suite checkpoint after A1 / A3 / A5 / A6 green.
