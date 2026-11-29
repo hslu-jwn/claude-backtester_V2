@@ -347,6 +347,15 @@ strategy with all metrics; the user decides later.
   09:55, long; Mondays and month-end Mondays excluded as the spec says).
   I-71 clock (Opus, 2026-11-29): 15:29 / 16:35 London bars map to UTC 15:29 / 16:35 (GMT) and 14:29 / 15:35 (BST);
   UK100 M1 volatility jumps at 08:00 London in winter (x1.7) and summer (x2.2), so the MT5 cache is true UTC.
+- ☑ **A5 I-143 pre-market prices split-adjusted vs raw auction prints.** `premarket()` asked Alpaca for split-adjusted
+  bars while `prev_close` / open / close come raw from the auctions endpoint; a split after a logged day would rewrite
+  that day on the monthly refetch and stop the I-143 log ("logged period changed"). **Fixed 2026-11-29:** raw bars.
+  Known limit (I-105 and I-143): on a split day itself raw prev_close vs post-split open gives s ~ -50 % for that name
+  (noise, ~2 bp on the day's spread; the frozen rule is not changed).
+- ☑ **A6 Next month's share universe formed from a running month.** `card2.universe()` formed month m+1 from the
+  latest day of month m even mid-month; a log before the month-end update would use stale members and a later update
+  would rewrite logged rows. **Fixed 2026-11-29:** a month still running forms nothing (dev universes unchanged).
+  Found by a Sonnet subagent audit of the I-102 / I-105 / I-143 chain (no lookahead or dev bias found).
 - Checked, no finding: I-78 signal windows, funding signs and hold windows (S20 book, I-78, I-147 each consistent with
   its own hold), t-stats, O'Brien-Fleming boundaries in shelf `status`, I-147 buffer and delisting handling,
   `forward_log.append`. Not read: the other ~80 screens behind closed verdicts, card 5, I-134 / I-135.

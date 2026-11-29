@@ -167,6 +167,8 @@ def universe(first=1, top=TOP, name="universe.csv"):
     month_end = wide_dv.groupby(wide_dv.index.to_period("M")).apply(lambda x: x.index.max())
     out = []
     for per, last in month_end.items():
+        if per.end_time.tz_localize(last.tz) > pd.Timestamp.now(tz=last.tz):
+            continue  # a month still running: next month's members only from its complete month (audit 2026-11-29)
         nxt = (per + 1).strftime("%Y-%m")
         if nxt < "2016-01":
             continue

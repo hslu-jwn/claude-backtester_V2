@@ -287,7 +287,7 @@ def premarket(symbols, days, fetch, batch=100):
                 "start": f"{lo:%Y-%m-%dT%H:%M:00Z}",
                 "end": f"{hi:%Y-%m-%dT%H:%M:00Z}",
                 "limit": 10000,
-                "adjustment": "split",
+                "adjustment": "raw",  # same basis as the raw auction prev_close; split-adjusted refetches would rewrite logged days (audit 2026-11-29)
                 "feed": "sip",
             }
             while True:

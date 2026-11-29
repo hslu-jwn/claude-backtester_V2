@@ -2417,3 +2417,7 @@ strategies prefer opposite regimes, which is the kind of pair the portfolio look
   I-154 residual short-term reversal on real US shares PARKED on M4 before any data (2016+ sample, t ~0.75-0.9).
   Leveraged-ETF close pressure (Fed FEDS 2013-48: 6.9 bp per 1 % S&P move) is the closed last-30-minute family; vol-
   target deleveraging is a model, no rule; funding tercile = I-73; open-source anomaly replication page unfetchable.
+- Share-reversal chain audit (Claude Sonnet subagent, read-only; Opus verified in the code): no lookahead or dev bias in
+  I-102 / I-105 / I-143. Two forward-row fixes before any row exists (`research/forward/` has none yet): A5 pre-market
+  bars raw instead of split-adjusted (same basis as the raw auction prev_close), A6 no next-month universe from a
+  running month. Known limit kept: split-day noise in the frozen rule.
