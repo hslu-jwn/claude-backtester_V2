@@ -2447,3 +2447,10 @@ strategies prefer opposite regimes, which is the kind of pair the portfolio look
 - Harvest batch T0214-T0219 (6 Claude Sonnet subagents): 9 raw ideas, canaries pass. No card: pre-auction Treasury
   concession (Robeco / NY Fed SR 1188) = the auction cycle (stop list); SPY / TLT rotation (author: no predictive
   power); October flash-crash collateral dislocation (no rule). Reddit blocks fetches (0 ideas).
+- Harvest batch T0220-T0225 (6 Claude Sonnet subagents): 7 raw ideas, canaries pass. No card: crypto futures basis factor
+  (J. Futures Markets 2023) = I-73 (funding is the perp basis); index additions / deletions = I-122; high-beta flow
+  pressure (no rule); COMEX delivery and crypto vendor research: nothing stated.
+- **Reading after 10 batches today (T0172-T0225, 60 tasks):** one development look (I-155, killed on cost), six cards
+  parked on M4, the rest duplicates, stop-list families or untestable. Every batch's canaries passed, so the pipeline
+  works; the free-data idea space on our venues is exhausted. **Auto decision 10:** stop harvesting (expected value per
+  batch ~0, ~450k subagent tokens each); levers that need the user go to the report.
