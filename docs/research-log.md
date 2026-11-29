@@ -2444,3 +2444,6 @@ strategies prefer opposite regimes, which is the kind of pair the portfolio look
   2026-11-18 / 19); no decision, size or rule uses them; the I-134 / I-135 / FB-254 rules stay as registered. Data
   check of 2026-11-19 (integrity only): 998 names, 1 missing print, a broad gap-up with an intraday sell-off (median
   name -215 bp): a real extreme day, not a data fault.
+- Harvest batch T0214-T0219 (6 Claude Sonnet subagents): 9 raw ideas, canaries pass. No card: pre-auction Treasury
+  concession (Robeco / NY Fed SR 1188) = the auction cycle (stop list); SPY / TLT rotation (author: no predictive
+  power); October flash-crash collateral dislocation (no rule). Reddit blocks fetches (0 ideas).
