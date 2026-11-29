@@ -69,7 +69,7 @@ Read first in every session; rewritten at every `End.` (about 60 lines, current 
 
 1. **2026-12-03 (task `monthly-forward-logs`, Claude app and MT5 terminal open):** first forward rows for Strategies
    19 / 20, the shelf incl. I-109, the I-134 / I-135 check; I-147 rows once the December Binance archive is loaded
-   (Open 0); then the first `forward_book.py report` with rows.
+   (Open 0); then the first `forward_book.py report` with rows. Full no-write rehearsal of steps 3-5 passed 2026-11-29 (research log).
 2. Then the lever the user picks (Open 3); I-109 live path once the IBKR account exists.
 
 ## First prompt for the next chat

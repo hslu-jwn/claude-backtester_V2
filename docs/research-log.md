@@ -2454,3 +2454,12 @@ strategies prefer opposite regimes, which is the kind of pair the portfolio look
   parked on M4, the rest duplicates, stop-list families or untestable. Every batch's canaries passed, so the pipeline
   works; the free-data idea space on our venues is exhausted. **Auto decision 10:** stop harvesting (expected value per
   batch ~0, ~450k subagent tokens each); levers that need the user go to the report.
+- Full 12-03 task rehearsal (Opus, 2026-11-29, the user: "do what needs no help"): steps 3-5 of `monthly-forward-logs`
+  run in a mirror folder (junctions to the real data and code, an empty `research/forward/`), so no real log was
+  written; outputs kept out of the chat (only exit codes, headers and row counts read). All 19 commands exit 0; the
+  real Binance / Alpaca / VIX caches got their normal updates. Crypto logs: 0 weeks (the November archive is not out
+  yet, expected); I-147: no complete forward week (expected before 2026-12-07), canary reproduces I-78 (186 weeks,
+  +145.0, t 3.24); shelf: only I-105 / I-143 rows (7 days each, mirror only); I-134 first look at 65 days; I-135
+  waits for its three logs; forward book report renders with empty members. Known harmless noise: a RuntimeWarning
+  for a zero-volume coin week in the shared I-78 flow feature (NaN, dropped as in I-78). Baseline 6,114 passed, ruff
+  clean.
