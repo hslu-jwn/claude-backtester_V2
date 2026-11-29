@@ -2622,3 +2622,21 @@ bottom, Monday open -> Sunday close, 20 bp a week). Mechanism: illiquidity / siz
   halved published +160 bp gross the pass chance is ~35 %, but that effect sits in micro-caps below our volume floor; in
   the liquid universe Opus assumes <= 80 bp gross (and wider spreads on the low-volume leg): pass chance ~1.5 %.
   **PARKED on M4**; also overlaps I-80 (volume shock) and the eligibility rule itself. No data read.
+
+### I-152 Treasury curve carry across maturities, duration-neutral (harvest T0185; new family `rates_curve`; PARKED 2026-11-29 on M4 before any data look; Mode=auto, Opus)
+Source opened by Opus (PDF text): Beekhuizen, Duyvesteyn, Martens, Zomerdijk, "Carry Investing on the Yield Curve"
+(Robeco / EFMA 2017): rank maturity buckets by carry per unit duration (yield pick-up over the funding rate plus roll-
+down), Koijen rank weights, 1 duration-year long and short, monthly. The 0.68 Sharpe is the 10-country average (vol
+0.24 % a year); "U.S. results are weaker with a Sharpe ratio of 0.11" with Eurocurrency funding, 0.52 with T-bill
+funding (the short-end tilt overlaps betting-against-beta). Data we could use: FRED CMT yields 1977+ (1-30 y), Treasury
+futures (2 / 5 / 10 / 30 y, IBKR) as the venue (goal 2).
+- **M4:** futures fund near repo, between the two funding cases; halved US Sharpe ~0.15-0.26 a year over ~44
+  development years gives t ~1.0-1.7, pass chance at |t| 3.3 about 1-5 %. **PARKED on M4**, no data read. Would reopen
+  only as part of a multi-country curve book (needs foreign curve data and futures access, the user's call).
+
+### I-153 Treasury cross-maturity momentum, duration-neutral (harvest T0185; family `rates_curve`; PARKED 2026-11-29 on M4 before any data look)
+Durham, NY Fed SR 657 (2013, abstract read): duration-bucket momentum, "excess annualized returns of up to 120 basis
+points and information ratios as high as 0.79" (long-only, duration-neutral; long-short up to 207 bp, IR 1.01),
+1996-12 .. 2013-07, best case across specifications; Durham FAJ 2015 (equal-weight over 20 lookbacks) IR ~0.46.
+- **M4:** take the averaged IR 0.46, halved 0.23, over 44 FRED years: t ~1.5, pass chance ~4 %. The overlap with
+  closed time-series trend (stop list) is partial. **PARKED on M4**, no data read.

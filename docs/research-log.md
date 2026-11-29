@@ -2399,3 +2399,10 @@ strategies prefer opposite regimes, which is the kind of pair the portfolio look
   events a year); month-end Treasuries = I-109; TIC / Japan flows monthly, no rule. **Auto decision 6:** card I-151
   dollar-volume sort (Liu-Tsyvinski-Wu) PARKED on M4 before any data (pass chance ~1.5 % in our liquid universe).
   FRED ICE corporate index series are served for 3 years only (no corporate month-end card).
+- Harvest batch T0184-T0189 (6 Claude Sonnet subagents, JSON written to the scratchpad): 17 raw ideas, canaries pass.
+  Opus read the curve-carry PDF itself (Beekhuizen et al. 2017, text via pypdf; the web agent could not parse it): US
+  curve carry Sharpe 0.11 (Eurocurrency funding) / 0.52 (T-bill), the 0.68 is a 10-country average. **Auto decision
+  7:** cards I-152 curve carry and I-153 cross-maturity momentum (new family `rates_curve`) PARKED on M4 before any
+  data (pass chance ~1-5 %). Put-call 250-day rule loses above 0.25 % cost; funding tercile = I-73; hourly 7-coin
+  momentum = crypto_intraday (closed); ETF flows need shares-outstanding history (not free); SKEW untestable as stated.
+  Stale duplicate HV-T0086-1 closed (same paper as HV-T0072-1).
