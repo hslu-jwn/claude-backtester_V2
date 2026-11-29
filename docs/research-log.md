@@ -2436,3 +2436,5 @@ strategies prefer opposite regimes, which is the kind of pair the portfolio look
 - Harvest batch T0208-T0213 rerun after the usage reset (6 Claude Sonnet subagents): 10 raw ideas, canaries pass. No card:
   BIS WP 1087 cash-and-carry = I-98 (shelf); "high carry predicts crashes" states no size (BTC-only timing, low power);
   cheap-minus-expensive-to-short needs proprietary lending fees; stablecoin inflows move T-bills < 1 bp.
+- I-155 follow-up (return-blind): a maker / BNB-fee variant (~19 bp) would pass the development gates, but 2024-04 ..
+  2026-10 holds only 12 entries on the 5 coins: no card, no question for the user (dead at any fee level).

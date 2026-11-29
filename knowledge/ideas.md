@@ -2684,3 +2684,6 @@ spot inventory collect; limits to arbitrage (capital, spot shorting) keep the ga
   Reading: a real funding-transfer effect, but half the gross goes to taker fees and it nearly vanishes after 2022
   (the paper's break). No rescue: a maker-fee version is a new, counted hypothesis, and only its 2024+ test would be
   blind. First kill in family `crypto_basis` (I-98 stays on the shelf).
+- **Fee question closed (2026-11-29, return-blind count, `... census_test`):** with BNB-discount spot and maker perp fees
+  (~19 bp) the development gates would pass, but 2024-04 .. 2026-10 has only 12 entries on the 5 coins (2024: 9): no
+  testable or tradable volume left at this band; no maker-fee card.
