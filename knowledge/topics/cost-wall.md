@@ -102,6 +102,13 @@ Since 2026-11-11 the per-idea record is `research/ledger.csv` (one row per idea 
   52-week-high momentum, equity pairs; the Treasury auction cycle, buyback / MBS / dividend-payment flows; prediction
   markets (blocked for Swiss residents), index option selling, S&P overnight drift; Japanese and other non-US index
   flows for FTMO CFDs. Merger arbitrage, 13D, closed-end funds, dividend month: parked on power or data, not closed.
+- Also stop proposing (run 2026-11-27 .. 29, ledger I149-I155): Strategy 20 on 2018-19 spot (USDT or BTC quote: too
+  few liquid pairs); Reg SHO threshold-list events in the top-1,000 (62 exits in 5.5 years); Wikipedia attention in any
+  form (I-104); crypto size / dollar-volume sorts in a liquid universe; US-only Treasury curve carry or cross-maturity
+  momentum (Sharpe 0.1-0.5, M4); residual short-term reversal on 2016+ real shares (M4); Binance perp-spot premium
+  convergence (I-155: real before 2022, 12 entries since 2024-04); threshold rebalancing on US500 (I-111); pre-refunding
+  and pre-auction Treasury days; leveraged-ETF close pressure (last-30-minute family); FRED ICE corporate indexes (3
+  years served only).
 - Tuning stop, hold, signal frequency until the screen passes creates a new family and adds multiplicity (I52). Reversing a failed signal does not rescue it
   (strategy 3 and 1 reversed are no better).
 - Live leads (2026-11-12): none. F1a EURUSD European-hours short failed its 2008-2014 pre-sample check
