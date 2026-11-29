@@ -2677,4 +2677,10 @@ spot inventory collect; limits to arbitrage (capital, spot shorting) keep the ga
   (BTC 34, ETH 59, BNB 190, DOGE 317, ADA 156), mean holds 159 / 110 / 30 / 16 / 43 h; by year 2020 405, 2021 325, 2022 8,
   2023 18; signal-free sd of the hedged position ~39 bp a trade. M4 passes (t >> 3 at 30 bp net); the halves gate
   (2022-23: 26 entries) is the binding one. Size note: after 2022 ~13 trades a year on 5 coins.
-- **Status:** census passed, one development look next.
+- **Result 2026-11-29 (one look, `... run`): KILLED on doubled cost.** 756 trades, 103 weeks: gross +56.3 bp a trade
+  (funding +29.2), net +26.3, week-cluster t 4.65; halves +27.0 (730 trades) / +6.2 (26); doubled cost -3.7 (fail);
+  without the 2 best weeks +20.7. By coin net: BTC +97.4, ETH +84.7, ADA +27.5, BNB +21.4, DOGE +10.1. Reported:
+  exit at the next open +22.2; placebo (entries 7 days later) -8.8 (the premium carries the effect, type B holds).
+  Reading: a real funding-transfer effect, but half the gross goes to taker fees and it nearly vanishes after 2022
+  (the paper's break). No rescue: a maker-fee version is a new, counted hypothesis, and only its 2024+ test would be
+  blind. First kill in family `crypto_basis` (I-98 stays on the shelf).

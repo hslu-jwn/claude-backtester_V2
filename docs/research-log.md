@@ -2426,3 +2426,7 @@ strategies prefer opposite regimes, which is the kind of pair the portfolio look
   **Auto decision 9:** card I-155 perp-spot deviation convergence (He et al., arXiv 2212.06888), registered before any
   hourly data; return-blind census first, M4 park under 15 %. Why: a funding-transfer mechanism with a stated rule and
   a blind test period after the paper (2024-04+); my assumed pass chance sits at the floor, so the census decides.
+- **I-155 one look (2026-11-29, development 2020-2023): KILLED on doubled cost.** 756 trades: gross +56.3 bp (funding
+  +29.2), net +26.3, week-cluster t 4.65, halves +27.0 / +6.2 (26 trades after 2021), doubled -3.7, without 2 best
+  weeks +20.7; placebo +7 days -8.8. Stop at the first failed gate, no rescue (maker fees = a new hypothesis, dev seen).
+  Model: Opus inline (census + run script), Sonnet harvest worker found the paper.
