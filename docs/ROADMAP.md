@@ -345,6 +345,8 @@ strategy with all metrics; the user decides later.
   partial month was already recorded 2026-11-17. Sonnet subagent found no bias in I-73 / S19, I-84, I-98, I-100,
   H11, I-71 (survivorship of the 17-coin S19 list not sizable). Opus checked H11 trades in Tokyo time (03:00 ->
   09:55, long; Mondays and month-end Mondays excluded as the spec says).
+  I-71 clock (Opus, 2026-11-29): 15:29 / 16:35 London bars map to UTC 15:29 / 16:35 (GMT) and 14:29 / 15:35 (BST);
+  UK100 M1 volatility jumps at 08:00 London in winter (x1.7) and summer (x2.2), so the MT5 cache is true UTC.
 - Checked, no finding: I-78 signal windows, funding signs and hold windows (S20 book, I-78, I-147 each consistent with
   its own hold), t-stats, O'Brien-Fleming boundaries in shelf `status`, I-147 buffer and delisting handling,
   `forward_log.append`. Not read: the other ~80 screens behind closed verdicts, card 5, I-134 / I-135.

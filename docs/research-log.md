@@ -2409,3 +2409,7 @@ strategies prefer opposite regimes, which is the kind of pair the portfolio look
 - Harvest batch T0190-T0195 (6 Claude Sonnet subagents): 9 raw ideas, 0 verified, canaries pass. Kimchi-premium
   reversion (Korean exchanges, KRW: not tradable for the user), pension defeasance / quarter-end repo / Fed holdings
   (no rule or level effects): no card. Crypto forums: nothing.
+- I-71 clock check (Opus): London 15:29 / 16:35 bars convert correctly across GMT / BST; the LSE-open volatility
+  spike sits at 08:00 London in both seasons (MT5 cache in true UTC). Audit timing items closed.
+- Own idea checked and dropped before a card: spot drift around Binance perp launches (short-sale constraint lifted,
+  Miller 1977) uses the same events and path as I-81 (killed 2026-11-15, t 1.16); family `crypto_listing` closed.
