@@ -86,6 +86,55 @@ def census():
     print(f"n {n}, pooled sd ~{sd:.0f} bp; PARK if the pass chance at the expected edge < {M4:.0%}")
 
 
+def bars(kind, c):
+    d = pd.read_csv(ROOT / kind / "klines_1h" / f"{c}USDT.csv", usecols=["open_time", "open", "close"])
+    t = d.open_time.astype("int64")
+    t = np.where(t > 1e14, t // 1000, t)
+    return d[["open", "close"]].set_axis(pd.to_datetime(t, unit="ms", utc=True)).sort_index()
+
+
+def run():
+    """The one development look (card I-155): long spot / short perp, entry at the next hourly open, exit at the close
+    where d <= 0 (or 30 days), funding strictly inside, 30 bp. Reported only: exit at the next open, placebo +7 days."""
+    rows = []
+    for c in COINS:
+        s, p = bars("spot", c), bars("perp", c)
+        j = pd.concat([s, p], axis=1, keys=["s", "p"], sort=True).dropna().loc[START:END]
+        d = j[("p", "close")] / j[("s", "close")] - 1
+        f = bw.read_funding(f"{c}USDT")
+        pos = {t: k for k, t in enumerate(j.index)}
+        for a, b in trades(d):
+            ka, kb = pos[a], pos[b]
+            for label, ea, eb in (("rule", ka, kb), ("next_open", ka, min(kb + 1, len(j) - 1)),
+                                  ("placebo", min(ka + 168, len(j) - 1), min(kb + 168, len(j) - 1))):
+                s0 = j[("s", "open")].iloc[ea]
+                p0 = j[("p", "open")].iloc[ea]
+                exit_open = label == "next_open"
+                s1 = j[("s", "open" if exit_open else "close")].iloc[eb]
+                p1 = j[("p", "open" if exit_open else "close")].iloc[eb]
+                t0, t1 = j.index[ea], j.index[eb] + (pd.Timedelta(0) if exit_open else pd.Timedelta(hours=1))
+                fund = f[(f.index > t0) & (f.index < t1)].sum()
+                gross = ((s1 / s0 - 1) - (p1 / p0 - 1) + fund) * 1e4
+                rows.append((label, c, a, gross, fund * 1e4))
+    r = pd.DataFrame(rows, columns=["label", "coin", "entry", "gross", "fund"])
+    x = r[r.label == "rule"].copy()
+    x["net"], x["net2"] = x.gross - COST_BP, x.gross - 2 * COST_BP
+    wk = x.groupby(x.entry.dt.to_period("W")).net.mean()
+    t = wk.mean() / (wk.std(ddof=1) / np.sqrt(len(wk)))
+    h1, h2 = x[x.entry.dt.year <= 2021].net.mean(), x[x.entry.dt.year >= 2022].net.mean()
+    no2 = wk.drop(wk.nlargest(2).index).mean()
+    gates = {"net > 0": x.net.mean() > 0, "t >= 3.0": t >= T_GATE, "halves": h1 > 0 and h2 > 0,
+             "doubled > 0": x.net2.mean() > 0, "without 2 best weeks > 0": no2 > 0}
+    print(f"I-155: {len(x)} trades, {len(wk)} weeks; gross {x.gross.mean():+.1f} bp (funding {x.fund.mean():+.1f}), "
+          f"net {x.net.mean():+.1f}, week-cluster t {t:.2f}; halves {h1:+.1f} (n {int((x.entry.dt.year <= 2021).sum())}) / "
+          f"{h2:+.1f} (n {int((x.entry.dt.year >= 2022).sum())}); doubled {x.net2.mean():+.1f}; without 2 best weeks {no2:+.1f}")
+    print("gates:", {k: bool(v) for k, v in gates.items()}, "->", "PASSED" if all(gates.values()) else "FAILED")
+    print("by coin net:", x.groupby("coin").net.mean().round(1).to_dict())
+    for lab in ("next_open", "placebo"):
+        y = r[r.label == lab]
+        print(f"report only, {lab}: net {(y.gross - COST_BP).mean():+.1f} bp")
+
+
 def selftest():
     idx = pd.date_range("2020-01-01", periods=8, freq="h", tz="UTC")
     d = pd.Series([0, 0.002, 0.001, 0.0005, -0.0001, 0, 0.003, 0.0], index=idx)
@@ -94,4 +143,4 @@ def selftest():
 
 
 if __name__ == "__main__":
-    {"download": download, "census": census, "selftest": selftest}[sys.argv[1]]()
+    {"download": download, "census": census, "run": run, "selftest": selftest}[sys.argv[1]]()
