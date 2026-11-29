@@ -26,6 +26,12 @@ Read first in every session; rewritten at every `End.` (about 60 lines, current 
 - **Reading:** free non-price data sets for our venues (US shares, crypto, futures) now look largely mined; the binding
   constraints are sample length (shares start 2016) and verdict power, not idea supply.
 
+- **Run 2026-11-27 .. 29 (Continue.Research Mode=auto, the user: "work nonstop"):** audit of the forward chain:
+  A1 late Binance archive guard, A3 Strategy 19 missing-price guard, A5 I-143 raw pre-market prices, A6 complete-month
+  share universe (all fixed before the first forward rows); A4 I-109 live plan on the raw window (Open 0b). Seven
+  harvest batches (T0172-T0213), cards I-149 .. I-155: six parked on M4 before any data, I-155 perp-spot convergence
+  killed on doubled cost (net +26 bp, t 4.65, gone after 2022). Monthly task now runs I-134 / I-135 / I-147.
+
 ## Accepted / decided by the user (do not ask again; older ones in git history)
 
 - 2026-11-28 (10-hour auto run): Opus may (1) edit the scheduled task `monthly-forward-logs` (I-134 / I-135 /
