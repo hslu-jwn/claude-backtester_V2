@@ -32,6 +32,29 @@ def download():
             print(c, kind, path.exists(), flush=True)
 
 
+def download_test():
+    """Months 2024-01 .. 2026-10 appended (for a return-blind entry count only; no test return is read)."""
+    for c in COINS:
+        for kind, prefix in (("spot", f"data/spot/monthly/klines/{c}USDT/1h/"),
+                             ("perp", f"data/futures/um/monthly/klines/{c}USDT/1h/")):
+            path = ROOT / kind / "klines_1h" / f"{c}USDT.csv"
+            bw._append_months(path, prefix, bw.KCOLS, "open_time", "2023-12", "2026-10", bw._fetch)
+            print(c, kind, flush=True)
+
+
+def census_test():
+    """Return-blind: entries and holds after the paper's sample (2024-04 .. 2026-10); d only, no price return."""
+    a, b = pd.Timestamp("2024-04-01", tz="UTC"), pd.Timestamp("2026-10-31 23:00", tz="UTC")
+    n = 0
+    for c in COINS:
+        s, p = closes("spot", c), closes("perp", c)
+        j = pd.concat([s, p], axis=1, keys=["s", "p"], sort=True).dropna().loc[a:b]
+        tr = trades(j.p / j.s - 1)
+        n += len(tr)
+        print(f"{c}: {len(tr)} entries, by year {pd.Series([x.year for x, _ in tr]).value_counts().sort_index().to_dict()}")
+    print(f"test-period entries: {n}")
+
+
 def closes(kind, c):
     d = pd.read_csv(ROOT / kind / "klines_1h" / f"{c}USDT.csv", usecols=["open_time", "close"])
     t = d.open_time.astype("int64")
@@ -143,4 +166,4 @@ def selftest():
 
 
 if __name__ == "__main__":
-    {"download": download, "census": census, "run": run, "selftest": selftest}[sys.argv[1]]()
+    {"download": download, "census": census, "run": run, "selftest": selftest, "download_test": download_test, "census_test": census_test}[sys.argv[1]]()
