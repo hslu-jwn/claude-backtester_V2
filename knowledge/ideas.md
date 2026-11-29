@@ -2649,3 +2649,28 @@ costs; real shares cost ~5 bp a side. Liquidity provision (no forced counterpart
 - **M4:** venue history starts 2016 (Alpaca). Halved 4 % a year: weekly ~8 bp (sd ~175 bp of a top-1,000 decile
   spread, ~290 weeks) t ~0.75; monthly ~33 bp (sd ~300, 66 months) t ~0.9; pass chance at |t| 3.3 under 1 %, before
   the decay since 2010. **PARKED on M4**, no data read.
+
+### I-155 Perp-spot deviation convergence, long spot / short perp, Binance BTC ETH BNB DOGE ADA (harvest T0203; family `crypto_basis`, 2nd row; registered 2026-11-29 before any hourly data is read; Mode=auto, Opus)
+Source (arXiv 2212.06888v5, He, Manela, Ross & von Wachter, "Fundamentals of Perpetual Futures", read via the web
+agent; rule and tables partly from its summary): arbitrage opens when the perp-spot spread exceeds a cost-tier bound
+and closes when it returns to the no-cost relation; hourly Binance, 5 coins, 2020-01 .. 2024-03, maker fees; high-cost
+tier Sharpe BTC 1.80 (annualized over active hours; ~0.8 per calendar year), ETH ~1.2, BNB ~2.9, DOGE ~1.9, ADA ~1.6
+per calendar year by Opus's conversion; deviations shrink ~11 % a year and break down after 2022. Label PUBLISHED,
+ADAPTATION (taker fees, long-spot side only). Mechanism: perp longs pay a premium (funding) that arbitrageurs with
+spot inventory collect; limits to arbitrage (capital, spot shorting) keep the gap open.
+- **Data:** data.binance.vision hourly klines, spot `<C>USDT` and USD-M perp `<C>USDT`, 2019-12 .. 2023-12 (development
+  2020-01-01 .. 2023-12-31, crypto split); funding from the existing wide root. Test (later, once): 2024-04 onward (after
+  the paper's sample).
+- **Rule (frozen now):** d_h = perp close / spot close - 1 at each hourly close h; rho = 1095 x d (annualized, r = 0).
+  Enter when rho > 1.795 (the paper's high band; d > 0.164 %) at the next hourly open: long spot, short perp, equal
+  notional; exit at the first hourly close with d <= 0, or after 30 days. Net per trade = spot leg + perp leg + funding
+  received on the short perp (settlements strictly inside the hold) - 30 bp (taker 5 bp per perp side, 10 bp per spot
+  side). One position per coin at a time. The reverse side (short spot) is reported only (needs a spot borrow).
+- **Census first (return-blind):** entries per coin and year, mean hold, and the signal-free sd of the same hedged
+  position over random-timed windows of the census's hold lengths; then M4. PARK if pass chance < 15 %.
+- **Verdict (one look, if the census passes):** net per trade pooled over coins, t clustered by calendar week; PASSED
+  needs net > 0, t >= 3.0 (family crypto_basis, 2 rows), halves 2020-21 / 2022-23 both > 0, doubled cost > 0, without
+  the 2 best weeks > 0. Causal check: signal = premium d; outcome = the hedged return; mechanism = funding transfer plus
+  convergence; confounders = market crashes (premium and liquidations co-move; proxy: BTC 24 h return, reported by
+  sign); placebo = entries 7 days later than the signal must earn less (report only).
+- **Status:** registered, nothing downloaded.

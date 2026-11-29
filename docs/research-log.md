@@ -2421,3 +2421,8 @@ strategies prefer opposite regimes, which is the kind of pair the portfolio look
   I-102 / I-105 / I-143. Two forward-row fixes before any row exists (`research/forward/` has none yet): A5 pre-market
   bars raw instead of split-adjusted (same basis as the raw auction prev_close), A6 no next-month universe from a
   running month. Known limit kept: split-day noise in the frozen rule.
+- Harvest batch T0202-T0207 (6 Claude Sonnet subagents): 12 raw ideas, canaries pass. Threshold rebalancing (EDHEC page)
+  is Harvey-Mazzoleni-Melone = I-111 (killed, no rescue); gold COMEX speculation and liquidation flush: no rule.
+  **Auto decision 9:** card I-155 perp-spot deviation convergence (He et al., arXiv 2212.06888), registered before any
+  hourly data; return-blind census first, M4 park under 15 %. Why: a funding-transfer mechanism with a stated rule and
+  a blind test period after the paper (2024-04+); my assumed pass chance sits at the floor, so the census decides.
