@@ -428,7 +428,8 @@ def _panel_symbol(path: str) -> bool:
         return False
     # A moved exchange close (opening range, JP225) is a fact, not a tuning knob; editable in
     # settings / grids, no widget (the panel stays under its widget limit).
-    if path.endswith((".late_exit_from", ".late_exit_time")):
+    # (also the ICT doji minimum timeframe: set by the ICT settings set, no widget)
+    if path.endswith((".late_exit_from", ".late_exit_time", ".doji_range_share_min_timeframe")):
         return False
     # Strategy 10's ATR clock and calendar plumbing are research settings (one per grid family),
     # editable in settings / grids; no widget, so the panel stays under its widget limit.

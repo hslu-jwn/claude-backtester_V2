@@ -21,7 +21,7 @@ from enum import Enum
 from math import isfinite
 from types import MappingProxyType
 
-from backtester.core.models import Candle
+from backtester.core.models import Candle, Timeframe
 from backtester.core.series import SeriesView
 from backtester.detectors.base import Detector, Event
 
@@ -74,6 +74,9 @@ class SwingConfig:
     # 0 = off (the fixed amounts above). > 0 (user, 2026-10-12): a doji is a body of at most
     # this share of the candle's own range, on every timeframe and symbol (e.g. 0.1)
     doji_range_share: float = 0.0
+    # ICT rule 7 (user, 2026-11-30): not None = the share applies only to timeframes >= this
+    # one, shorter ones use the fixed amounts. None = the share applies on every timeframe.
+    doji_range_share_min_timeframe: Timeframe | None = None
     # Spec: confluences.md › Swing high / low (B9, user 2026-10-22).
     # Inclusive comparison slack as a share of max(abs(open), abs(close)); 0 = strict.
     doji_relative_tolerance: float = DEFAULT_DOJI_RELATIVE_TOLERANCE
@@ -87,8 +90,14 @@ class SwingConfig:
             if value < 0:
                 raise ValueError(f"doji_max_body for {symbol} must be >= 0")
 
-    def doji_threshold(self, symbol: str) -> float:
-        if self.doji_range_share > 0:
+    def doji_threshold(self, symbol: str, timeframe: Timeframe | None = None) -> float:
+        # `timeframe` of the candles the threshold is used on; needed only with a minimum.
+        share_applies = self.doji_range_share > 0
+        if share_applies and self.doji_range_share_min_timeframe is not None:
+            if timeframe is None:
+                raise ValueError("doji_range_share_min_timeframe is set: pass the timeframe")
+            share_applies = timeframe.value >= self.doji_range_share_min_timeframe.value
+        if share_applies:
             return RangeShare(self.doji_range_share, self.doji_relative_tolerance)
         if symbol not in self.doji_max_body:
             raise KeyError(
