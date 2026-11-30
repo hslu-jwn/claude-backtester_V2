@@ -2495,3 +2495,9 @@ strategies prefer opposite regimes, which is the kind of pair the portfolio look
   pass chance 0.3 % at the halved 50 bp guess: **PARKED (M4), no return read**; ledger I156.
 - Reading: a single crypto pair is power-limited on four development years; a testable pair needs ~100 bp net per
   week-long trade or many independent pairs (which is the closed cross-sectional reversal family).
+
+## 2026-11-30: lever picked: ICT rules settled (the user: "Pick a lever", then "Use your defaults")
+
+- Opus picked the ICT lever (HANDOFF Open 1; no money or account needed). The user accepted Opus's defaults for all
+  nine open points; written into `docs/confluences.md` › ICT rule decisions (rule set by the user, 2026-11-30).
+  Decided without chart examples. Expectation recorded: every ICT component measured so far is ~0 gross.

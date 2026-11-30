@@ -2,6 +2,27 @@
 
 **Global invariant:** no lookahead. Every detector only sees candles up to and including the current closed candle, and a pattern exists only from the candle that confirms it. All tools are timeframe-agnostic; the strategy decides which timeframe uses which tool. Bullish described, bearish mirrored.
 
+## ICT rule decisions (rule set by the user, 2026-11-30: "Use your defaults" on Opus's proposals)
+
+Settle the open points of `knowledge/research/reports/2026-11-19_idea-sources-and-ict.md` › B (decided without chart
+examples; the user may refine them on the chart later). Code follows in its own steps; until a point is built, its
+section below says so.
+
+1. **Sweep tolerance:** `equal_tolerance_atr` = **0.05** (a high within 0.05 x ATR(14) of the sweep's timeframe of the
+   most extreme of the last N counts as the level). › Liquidity sweep.
+2. **Two closes beyond the level = no sweep:** `two_closes_cancel` **on**. › Liquidity sweep.
+3. **A close beyond the level still counts as taking it:** **yes** (unchanged default). › Liquidity sweep.
+4. **Canonical order block for new strategies:** the **sweep-based rules of 2026-10-06** (› Order block, v2), no longer
+   on hold. The first version (ROADMAP 2.6) stays only where an existing strategy already uses it.
+5. **Order-block range:** **wicks** (unchanged).
+6. **Strong-move filter for order blocks:** **off** (the sweep and the BOS are enough). › Strong-move filter.
+7. **Doji share:** `doji_range_share` = **0.10 on 4h and above**; below 4h the fixed amounts stay. › Swing high / low.
+8. **SMT:** bias = the **4h trend** (› Trend); pair **NAS100 / US500**; compare each symbol's **latest confirmed swing
+   of the same kind, confirmed within 3 candles of each other** on the same timeframe (5m+). › SMT divergence.
+9. **Killzones** (New York time, each with its own DST): Asia **20:00-00:00**, London **02:00-05:00**, NY AM
+   **07:00-10:00**, NY PM **13:30-16:00**. A killzone limits **entries** to inside the window; the sweep (or other
+   setup) may happen earlier. › Killzones.
+
 ## Swing high / low
 - High: green candle followed by red. High = highest wick of the two.
 - Low: red candle followed by green. Low = lowest wick of the two.
@@ -10,7 +31,7 @@
 - Doji/thin candles are skipped and don't break the pattern, so a swing can span more than 2 candles.
 - **Doji/thin candle:** body |close − open| ≤ a per-symbol maximum (setting). XAUUSD: 0.065 (user-defined, same on every timeframe). Bid prices, as on the chart.
 - **Inclusive threshold tolerance** (rule set by the user, 2026-10-22; B9): both fixed-body and range-share thresholds use `body ≤ threshold + SwingConfig.doji_relative_tolerance × max(|open|, |close|)`. Default **1e-9 of price**, finite and nonnegative; **0** restores a strict comparison. This slack prevents floating-point rounding from turning an exact-threshold doji into a directional candle. The same configured tolerance applies everywhere dojis are used, through the shared threshold; direct float thresholds use the same default.
-- **Doji as a share of the candle's own range** (rule set by the user 2026-10-12, because the fixed amounts are tuned to 5m: on 4h NAS100 candles that look like dojis have bodies of 5–13 points against a threshold of 0.18): ⚙️ `SwingConfig.doji_range_share` (default **0 = off**, the fixed amounts above stay in force until the user has looked at it on the chart; suggested start 0.10): a doji is a body ≤ that share of the candle's own range (high − low), on every timeframe and symbol; a flat candle is a doji. Applies everywhere a doji is used (swings, BOS, sweeps, FVG, OB, zones, strategies). In the settings menu under Detectors.
+- **Doji as a share of the candle's own range** (rule set by the user 2026-10-12, because the fixed amounts are tuned to 5m: on 4h NAS100 candles that look like dojis have bodies of 5–13 points against a threshold of 0.18): ⚙️ `SwingConfig.doji_range_share` (default **0 = off**; **0.10 on 4h and above** for new strategies, rule set by the user 2026-11-30, › ICT rule decisions 7; below 4h the fixed amounts above stay): a doji is a body ≤ that share of the candle's own range (high − low), on every timeframe and symbol; a flat candle is a doji. Applies everywhere a doji is used (swings, BOS, sweeps, FVG, OB, zones, strategies). In the settings menu under Detectors.
 - **Other pairs: gold is the reference** (rule confirmed by the user). Their threshold covers the same share of a typical candle as gold's: 0.065 is 1.53% of gold's median 5m candle range (4.255, XAUUSD 2026-09-01..07), so a pair's default is 1.53% × its own median 5m range. Every pair's value can be changed in the settings. GBPUSD: median 0.00028 → 0.0000043 (below one point: only zero-body candles are dojis). GBPJPY: median 0.066 → 0.00101 (bodies of 0–1 point). Both measured on histdata.com 2026-09-02..30 (`tools.check` prints the values). NAS100: median 11.57 → 0.1767; US500: median 2.51 → 0.0384, both over the full history 2020-01..2026-09 (user's choice, 2026-10-10). Pairs without a value get no swings.
 
   **Every other symbol** (rule set by the user 2026-10-20, "yes"): the median 5m range over the symbol's **full cached history**, read through `DEFAULT_SOURCES` (MT5 preferred day by day, histdata.com / Binance for older days; bid, flat zero-volume minutes dropped), threshold = 1.53% of it (`MEDIAN_M5_RANGE` in `detectors/swings.py`, `tools.check.history_median_m5_range`). The values above stay unchanged. (measured 2026-10-20, full history, user's choice)
@@ -64,7 +85,7 @@
 - **ATR as on TradingView:** true range (max of high − low, |high − previous close|, |low − previous close|; the first candle uses high − low) smoothed with Wilder's RMA, seeded with the simple average of the first n true ranges. Gaps (daily break, weekend) therefore count.
 - The candle is compared with the ATR of the n candles **before** it (the ATR known at the previous candle's close), so a big candle doesn't raise its own threshold. While fewer than n earlier candles exist, no candle is a strong move.
 - The ATR is on the **same timeframe** as the candle being checked (a 5m FVG uses the 5m ATR, a 30m FVG the 30m ATR).
-- The filter can be **switched on/off** for FVGs, so backtests can compare with and without it. Default **off** (rule set by the user: at k = 2 it removed far too many FVGs). Order blocks no longer use it under the new OB rules (2026-10-06: the sweep and the BOS are enough); those rules are on hold, so the code still has the OB switch (default on), see › Order block.
+- The filter can be **switched on/off** for FVGs, so backtests can compare with and without it. Default **off** (rule set by the user: at k = 2 it removed far too many FVGs). Order blocks no longer use it under the new OB rules (2026-10-06: the sweep and the BOS are enough); those rules are on hold, so the code still has the OB switch (default on), see › Order block. **Off for order blocks** (rule set by the user 2026-11-30, › ICT rule decisions 6).
 - **FVG** (when switched on): the middle candle (candle 2, the push that creates the gap) must be a strong move.
 - BPRs inherit it: a BPR comes from filtered FVGs.
 
@@ -85,6 +106,7 @@ Described for a bullish zone (price comes from above), bearish mirrored. Checkin
 - **On the chart** every FVG is **green**, whatever its direction (rule set by the user). Overlapping FVGs (imbalances) are not drawn separately: their fills stack, so the overlap shows darker.
 
 ## Liquidity sweep
+> **Settled 2026-11-30** (rule set by the user, › ICT rule decisions 1-3): `equal_tolerance_atr` = 0.05, `two_closes_cancel` on, a close beyond still counts.
 > 🔧 **Being reworked iteratively** (user, 2026-10-12). Rules added so far, code not updated yet: (1) a swing at about the same height as the highest of the last N counts as swept even if an earlier swing lay beyond its level, differences that are not significant are ignored (⚙️ setting; threshold unit and value to be agreed before implementing); (2) if **two consecutive candles close beyond** the level (dojis excluded) it was no sweep, just a new high forming. More changes expected: discuss with the user before and during implementation.
 > **Code state (2026-10-12):** both new rules are built in `detectors/sweep.py` behind settings, **off by default** until the user has settled them on the chart: `equal_tolerance_atr` (None = one of the last N, today's code; 0 = the most extreme of the last N must be taken, as set 2026-10-11; > 0 = a high within that many ATR of the most extreme counts as the level, ATR of the sweep's timeframe known before the sweeping candle, 0 while unknown; measured against the most extreme, not neighbour to neighbour) and `two_closes_cancel` (rule set by the user: two consecutive closes beyond the swept level, the sweeping candle's own close counts as the first, dojis neither count nor break the streak; the candidate is dropped and the levels both closes are beyond stop counting). The tolerance setting is shared (one `SweepConfig`, strategies may override). A temporary **Sweep** menu in the chart toolbar switches both for the Liquidity sweep and Equilibrium overlays; the user picks the values by eye, then the defaults are set here. Strategy 2's own sweep code (`strategy/ny_index_sweep/setup.py`) is not changed yet.
 > **More options (2026-10-13, off by default):** `cancel_closes` (2 or 3 consecutive closes beyond make it a breakout), `cancel_wick_first` (the older candles of that streak need only their wick beyond: "one wick, one close"), `bos_before_top` (the BOS must break a swing made before the top candle, not the top candle's own low or a later one), plus `lookback_swings` N (1..5). All are in the chart's Sweep menu. **Study (2026-10-13, `tools/sweep_study.py`, removed 2026-10-22, in git history; 5 symbols, 5m / 30m / 1h / 4h, ~35,000 sweeps, entry at the BOS close, stop at the sweeping wick, 20 candles after):** no variant (N, tolerance, 2 / 3 closes, wick+close, BOS before top, BOS window 5 / 10 / 20, doji share) and no sweep property (risk, size of the wick beyond the level, levels taken, age of the level, BOS delay) separates good from bad sweeps: the move after a sweep is symmetric (average favorable 2.6 ATR, adverse 2.6 ATR, drift 0.0 ± 0.02 ATR, 1R result −0.004 R); the same at 5 and 60 candles. The rules change how many sweeps there are (35,100 base, 21,000 with wick+close, 15,400 with BOS before top), not how good they are. So these rules are definitions of what a sweep is, to be chosen by the user's eye, not by a measured edge. **With the trend (2026-10-13):** sweeps whose BOS goes with the 4h trend (4h = TradingView alignment, trend before the BOS candle) are no better than against it (all symbols, 5m–1h: 1R result −0.003 vs −0.011, drift +0.01 vs −0.05 ATR, both within noise). Indices inside the NY Open windows (AM with the 4h trend, PM with the 15m trend, 5m sweeps) looked good over the last 6 months (+0.10 R, drift +0.5 ATR) but over 2020–2026 (n = 7,289) they are −0.025 ± 0.011 R: negative in 2020–2021, positive in 2024–2026, so no stable edge on this measure. Entering at the BOS close with the stop at the sweeping wick is only a proxy; strategy 2 enters on a confluence retest with its own SL/TP, so the sweep rules need to be tested inside strategy 2 itself.
@@ -107,6 +129,7 @@ Described for a bullish zone (price comes from above), bearish mirrored. Checkin
 - **On the chart:** a thin magenta line at the swept high's price, from that swing's extreme-wick candle to the sweeping candle, with a small marker on the sweeping wick, drawn from the BOS candle on. If several highs were taken, the line goes to the highest of them and the hover lists all (display choice).
 
 ## Order block (OB)
+> **Canonical for new strategies since 2026-11-30** (rule set by the user, › ICT rule decisions 4-5; range = wicks); to be rebuilt (the 2.12 code was reverted). Earlier note:
 > ⏸ **Not in use** (user, 2026-10-07): these rules were built (ROADMAP 2.12, branch `ob-rework-2.12`) and reverted; the code still uses the first version (ROADMAP 2.6: the leg into the most recent swing at each BOS, strong-move filter on by default, tap / confirm / invalidate). The user may come back to this.
 
 Rules set by the user on 2026-10-06; they replace the earlier OB rules (leg into the most recent swing at any BOS, strong-move filter).
@@ -159,3 +182,7 @@ Rule set by the user on 2026-10-10, for every strategy that ranks confluences.
 ## SMT divergence (future, needs multiple symbols)
 - Compare the latest swings of two correlated symbols at the same time. If one makes a stronger swing (HL) while the other makes a weaker one (LL), expect the weaker one to reverse and follow the stronger one.
 - Only valid on 5m+ timeframes, and requires an overall market bias.
+- Settled 2026-11-30 (rule set by the user, › ICT rule decisions 8): bias = 4h trend; NAS100 / US500; the latest confirmed swing of the same kind on each, confirmed within 3 candles of each other. Not built yet.
+
+## Killzones
+- Rule set by the user 2026-11-30 (› ICT rule decisions 9): New York time, each window following New York DST: Asia 20:00-00:00, London 02:00-05:00, NY AM 07:00-10:00, NY PM 13:30-16:00. Entries only inside a window; the setup may form earlier. Shared session definition, not built yet.
