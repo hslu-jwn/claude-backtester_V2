@@ -252,7 +252,7 @@ LEG_COLUMNS = (
     "group_id", "leg_id", "symbol", "direction", "quantity", "weight", "D",
     "entry_time", "exit_time", "chart_entry", "entry_fill", "chart_exit", "exit_fill",
     "exit_reason", "gross_r", "net_r", "spread_r", "commission_r", "swap_r",
-    "funding_r", "conversion_r",
+    "funding_r", "conversion_r", "stop_distance",
 )
 
 
@@ -269,6 +269,7 @@ def _leg_rows(result):
                 fill.chart_entry, fill.entry_fill, fill.chart_exit, fill.exit_fill,
                 fill.exit_reason.value, part.gross_r, part.net_r,
                 -part.spread_diagnostic_r, -part.commission_r, part.swap_r, part.funding_r, 0.0,
+                leg.stop_distance,
             ), strict=True)))
     return rows
 
@@ -300,7 +301,7 @@ def write_group_results(result: GroupRunResult, out_dir: Path, run_id: str | Non
                    (jsonable(r) for r in result.rejected))
         symbols = tuple(dict.fromkeys((*result.legs, *(r.symbol for r in result.references))))
         payload = {
-            "artifact_version": "group-2a-3", "run_id": folder.name,
+            "artifact_version": "group-2b-2", "run_id": folder.name,
             "run": {"mode": "group", "legs": result.legs, "symbols": result.legs,
                     "references": [{**jsonable(r), "max_age": r.max_age.total_seconds(),
                                     "max_age_unit": "seconds"} for r in result.references],

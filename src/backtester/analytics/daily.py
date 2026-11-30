@@ -10,10 +10,14 @@ the two equal).
 
 from __future__ import annotations
 
+import csv
+import json
 from bisect import bisect_left
 from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 from math import isfinite
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import numpy as np
@@ -207,3 +211,59 @@ def daily_net_r_mtm(trades: Sequence, start: date, end: date, sources):
                         marks[symbol, cut] = float(frame["close"].iloc[i])
                         latest[cut] = stamp
     return daily_mtm_from_marks(trades, start, end, marks)
+
+
+@dataclass(frozen=True, slots=True)
+class GroupLegTrade:
+    """One closed group leg as a weighted pseudo-trade (R in group R, prices in leg units)."""
+
+    symbol: str
+    direction: str
+    entry_time: datetime
+    exit_time: datetime
+    entry: float
+    entry_fill: float
+    initial_stop: float
+    risk_weight: float
+    r_net: float
+    spread_r: float
+    commission_r: float
+    swap_r: float
+    funding_r: float
+
+
+def read_group_legs(folder) -> list[GroupLegTrade]:
+    """Leg pseudo-trades of group_legs.csv. Spec: multi-symbol.md > B; research-runner.md > Group runs.
+
+    A folder before 2b-2 has no `stop_distance`: derive it as weight * D / (quantity * value),
+    with the constant values of settings.json.
+    """
+    folder = Path(folder)
+    with (folder / "group_legs.csv").open(newline="", encoding="utf-8") as stream:
+        rows = list(csv.DictReader(stream))
+    values = None
+    if rows and "stop_distance" not in rows[0]:
+        values = json.loads((folder / "settings.json").read_text(encoding="utf-8"))["values"]
+    out = []
+    for r in rows:
+        sign = 1 if r["direction"] == "long" else -1
+        d = (float(r["stop_distance"]) if values is None else
+             float(r["weight"]) * float(r["D"]) / (float(r["quantity"]) * values[r["symbol"]]))
+        entry = float(r["chart_entry"])
+        out.append(GroupLegTrade(
+            r["symbol"], r["direction"], datetime.fromisoformat(r["entry_time"]),
+            datetime.fromisoformat(r["exit_time"]), entry, float(r["entry_fill"]),
+            entry - sign * d, float(r["weight"]), float(r["net_r"]), float(r["spread_r"]),
+            float(r["commission_r"]), float(r["swap_r"]), float(r["funding_r"])))
+    return out
+
+
+def daily_group_net_r_mtm(folder_or_legs, start: date, end: date, sources) -> np.ndarray:
+    """Daily group net R: legs as weighted pseudo-trades marked at each Prague cut with their own
+    symbol's last closed M1 (a closed market gives its stale last close); group totals count once.
+
+    Spec: multi-symbol.md > B; risk-management.md > Marked-to-market daily series.
+    """
+    legs = (read_group_legs(folder_or_legs) if isinstance(folder_or_legs, (str, Path))
+            else folder_or_legs)
+    return daily_net_r_mtm(legs, start, end, sources)[0]

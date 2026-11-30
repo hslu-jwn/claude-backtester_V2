@@ -16,6 +16,13 @@ and `settings.json` (all input cache directories, reference policies, costs, con
 values, period and fixed-D convention). Reference `max_age` is stored in seconds.
 Trade prices are explicitly synthetic unit-risk coordinates; first-leg direction
 and joined symbols identify a statistical group, never an executable instrument.
+
+`group_legs.csv` ends with `stop_distance`, the frozen tick-rounded stop distance d_i of the leg
+(artifact_version `group-2b-2`; older folders derive it as weight * D / (quantity * value)).
+`analytics.daily.daily_group_net_r_mtm` builds the group's marked-to-market daily R: each closed leg
+is a weighted pseudo-trade (weight w_i, risk d_i, group-R costs) fed to the shared `daily_net_r_mtm`,
+so every Prague cut uses each leg symbol's own last closed M1 (contemporaneous marks; a closed
+market keeps its stale last close). Group totals are counted once; legs are never extra trades.
 Spread/commission use legacy positive-charge signs; swap/funding remain signed and
 conversion surcharge is zero, matching the group engine. `read_trades`, cost stress
 and `timed_hold_gates.variant_report` consume these group observations unchanged.
