@@ -29,6 +29,9 @@ Read first in every session; rewritten at every `End.` (about 60 lines, current 
 
 ## Accepted / decided by the user (do not ask again; older ones in git history)
 
+- 2026-11-30: blanket ok ("I allow ok for everything you dont need my explicit help yet"): steps that waited only
+  for an ok are accepted (two-leg 2b, V2.4b, V2.6d, V2.8, V2.4e built parts); 2c has its go. Still the user's:
+  defaults (costs, spread table, risk), live orders and money, merges to `main`, sign-ups and purchases, trading rules.
 - 2026-11-28 (auto run): Opus may (1) edit the scheduled task `monthly-forward-logs`, (2) change shared code
   (analytics/, tools/, data/ readers, gates) without asking, never defaults or live/, each change tested, committed
   and sent on Telegram, (3) run a one-time test itself for a candidate that passes every pre-registered development
