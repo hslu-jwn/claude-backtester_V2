@@ -26,8 +26,8 @@ lists stay identical. The shared defaults (`DEFAULT_DETECTORS`, `SweepConfig()`)
    **07:00-10:00**, NY PM **13:30-16:00**. A killzone limits **entries** to inside the window; the sweep (or other
    setup) may happen earlier. › Killzones.
 
-Built (points 1, 2, 3, 6, 7): `detectors/ict.py` (`ICT_DETECTORS`, `ICT_SWEEP`) for new strategies; order block v2 (4)
-and SMT (8) are later steps. Callers pass the candle timeframe to `SwingConfig.doji_threshold(symbol, timeframe)`.
+Built (all points): `detectors/ict.py` (`ICT_DETECTORS`, `ICT_SWEEP`) for new strategies; order block v2 (4) in
+`detectors/order_block_v2.py` (pass `sweep_config=ICT_SWEEP`); SMT (8) in `detectors/smt.py`; killzones (9) in `sessions.py`. Callers pass the candle timeframe to `SwingConfig.doji_threshold(symbol, timeframe)`.
 
 ## Swing high / low
 - High: green candle followed by red. High = highest wick of the two.
@@ -135,7 +135,7 @@ Described for a bullish zone (price comes from above), bearish mirrored. Checkin
 - **On the chart:** a thin magenta line at the swept high's price, from that swing's extreme-wick candle to the sweeping candle, with a small marker on the sweeping wick, drawn from the BOS candle on. If several highs were taken, the line goes to the highest of them and the hover lists all (display choice).
 
 ## Order block (OB)
-> **Canonical for new strategies since 2026-11-30** (rule set by the user, › ICT rule decisions 4-5; range = wicks); to be rebuilt (the 2.12 code was reverted). Earlier note:
+> **Canonical for new strategies since 2026-11-30** (rule set by the user, › ICT rule decisions 4-5; range = wicks); rebuilt 2026-11-30 as `detectors/order_block_v2.py` (`OrderBlockV2Detector`; existing strategies keep the first version). Earlier note:
 > ⏸ **Not in use** (user, 2026-10-07): these rules were built (ROADMAP 2.12, branch `ob-rework-2.12`) and reverted; the code still uses the first version (ROADMAP 2.6: the leg into the most recent swing at each BOS, strong-move filter on by default, tap / confirm / invalidate). The user may come back to this.
 
 Rules set by the user on 2026-10-06; they replace the earlier OB rules (leg into the most recent swing at any BOS, strong-move filter).
