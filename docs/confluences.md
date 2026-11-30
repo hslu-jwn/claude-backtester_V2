@@ -188,4 +188,4 @@ Rule set by the user on 2026-10-10, for every strategy that ranks confluences.
 - Settled 2026-11-30 (rule set by the user, › ICT rule decisions 8): bias = 4h trend; NAS100 / US500; the latest confirmed swing of the same kind on each, confirmed within 3 candles of each other. Not built yet.
 
 ## Killzones
-- Rule set by the user 2026-11-30 (› ICT rule decisions 9): New York time, each window following New York DST: Asia 20:00-00:00, London 02:00-05:00, NY AM 07:00-10:00, NY PM 13:30-16:00. Entries only inside a window; the setup may form earlier. Shared session definition, not built yet.
+- Rule set by the user 2026-11-30 (› ICT rule decisions 9): New York time, each window following New York DST: Asia 20:00-00:00, London 02:00-05:00, NY AM 07:00-10:00, NY PM 13:30-16:00. Entries only inside a window; the setup may form earlier. Built in `src/backtester/sessions.py` (`KILLZONES`, `killzone_at`, `in_killzone`); existing strategies are unchanged.

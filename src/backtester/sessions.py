@@ -18,6 +18,7 @@ Holidays are not handled here: a session on a closed day simply has no candles.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 from enum import Enum
@@ -118,6 +119,38 @@ def next_session_start(ts: datetime, config: SessionConfig = DEFAULT_SESSIONS) -
     """The first session starting strictly after `ts` (UTC)."""
     _check_utc(ts)
     return session_starts(ts + timedelta(microseconds=1), ts + timedelta(days=4), config)[0]
+
+
+@dataclass(frozen=True)
+class Killzone:
+    """Entry window in New York local time, [start, end); end 00:00 means midnight."""
+
+    name: str
+    start: time
+    end: time
+
+
+# Spec: confluences.md › Killzones. Limits entries only; the setup may form earlier.
+KILLZONES = (
+    Killzone("asia", time(20, 0), time(0, 0)),
+    Killzone("london", time(2, 0), time(5, 0)),
+    Killzone("ny_am", time(7, 0), time(10, 0)),
+    Killzone("ny_pm", time(13, 30), time(16, 0)),
+)
+
+
+def killzone_at(t: datetime) -> str | None:
+    """Name of the killzone containing the UTC instant `t`, else None."""
+    _check_utc(t)
+    local = t.astimezone(ROLLOVER_ZONE).time()
+    for k in KILLZONES:
+        if k.start <= local and (local < k.end or k.end == time(0, 0)):
+            return k.name
+    return None
+
+
+def in_killzone(t: datetime, names: Iterable[str] | None = None) -> bool:
+    return (name := killzone_at(t)) is not None and (names is None or name in names)
 
 
 def _check_utc(ts: datetime) -> None:
