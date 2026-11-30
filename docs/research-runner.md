@@ -39,6 +39,49 @@ currently empty) with its default config, writes the artifacts above with the co
 groups, and appends one trial-log line from the group observations (symbols = the legs).
 No data for a leg is a parser error (exit 2) and leaves no folder.
 
+### Group grids (increment 2b-3)
+
+A grid whose `strategy` is in `GROUP_REGISTRY` is a group grid: `python -m backtester.tools.research
+<grid>` dispatches it to `tools/group_research.py` (same lock, same `results/research/<id>/` layout,
+`research.json` with `"mode": "group"`). `symbols` is optional and must equal the strategy's legs. The
+settings swept are the group config's own fields (an unknown name is a `GridError`); detectors and
+costs are not swept. The grid id also hashes the group config, so a changed config is a new grid;
+ids of single-symbol grids are unchanged.
+
+What runs: the development period is the joint span of all legs and references (first common cached
+day up to the day before the cutoff; no candle on or after the cutoff is loaded without `--test`).
+Each variant runs once through `run_group` and is written with `write_group_results` to
+`variants/<id>/` (finished = `scorecard.json`, resumed, never re-run). One trial-log line per variant
+(family = grid name, symbols = legs, one row per group). The scorecard runs on the group rows; the
+day Sharpe comes from the group marked-to-market daily series (`daily.csv`, legs marked with
+`daily_net_r_mtm` on `read_group_legs`). Ranking, `variants.csv`, `report.md`, the submission
+identity, the test authorization and the one-time test / `--retest` rule are the single-symbol ones;
+the test run is written to `tests/t<n>/` inside the research folder (not published as a normal run
+or preset, the UI rejects groups).
+
+Unavailable (listed under `unavailable` in `research.json` and `report.md`, flag
+`group_diagnostics_unavailable`; never computed on flattened legs, never labelled passed): monkeys,
+entry screen, significance, sensitivity, walk-forward, news calendars, strategy profile, skill
+bounds, drawdown bounds, bayes. Each needs group-aware price paths or per-symbol runs.
+
+### Group gates (increment 2b-4)
+
+`python -m backtester.tools.group_gates <group run folder | group research folder> [--sources default]`
+(`tools/group_gates.py`) writes `gates.json` (a research folder: one entry per variant plus the folder
+summary; marks are read from the cache dirs in `settings.json`, `--sources default` uses the default
+sources). Integrity, each check a failure list (empty = pass): `legs_match` (every closed group has
+exactly its legs and vice versa), `weights_risk` (weights > 0, sum 1, D > 0, weight = quantity * value *
+stop_distance / D), `reconciliation` (leg gross / net R and the four cost fields sum to the group row),
+`joint_fills` (one entry time per group, exits not before entry, no signal exit before the earliest
+stop), `unresolved` (fails only on a malformed `unresolved.json`; open groups and the stale-mark age of
+each open leg at run end are reported), `missing_marks` (the group daily MTM must build). The weight,
+reconciliation and fill checks skip a group whose legs do not match. Hedge exposure (signed and gross
+entry notional per group) is reported only, no threshold. Statistics use group rows and the group daily
+MTM series, never legs: net R under the cost stresses and the circular block bootstrap (the
+`alternating_path_gates` block, resamples and seed) of the daily MTM mean. `research_gates` is always
+"partial (group diagnostics unavailable: see research.json)"; the tool never reports the research
+gates as passed. Exit code 1 if integrity fails.
+
 ## Weekly market closures
 
 Decision by Opus, 2026-11-10: a regular weekly instrument closure is a market closure,
