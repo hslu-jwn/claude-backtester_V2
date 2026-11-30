@@ -2712,3 +2712,9 @@ the reason to look; there is no forced counterparty, so the prior is low.
   pass chance is < 15 %.
 - **Verdict (one look, only if the census passes):** PASSED needs net > 0, t >= 3.0, halves 2020-21 / 2022-23 both > 0,
   doubled cost > 0, without the 2 best trades > 0; then a GROUP_REGISTRY strategy and pair gates before any test.
+- **Census (2026-11-30, return-blind, `research/screens/2026-11-30_i156_btc_eth_pair_census.py`):** 1,437 aligned days,
+  13 entries (2020 3, 2021 5, 2022 1, 2023 4), mean hold 18.4 days; signal-free sd 671 bp per pair; c = 0.018 (passes
+  the 0.03 line); MDE at t 3 = 558 bp net vs the halved guess 50 bp gross; pass chance 0.3 %. **PARKED on power (M4),
+  no return read.** Structural note: c <= 0.03 needs holds of about 7 days or more (sd >= ~400 bp at ~156 bp per
+  sqrt(day)); four years hold at most ~200 such non-overlapping windows (MDE at t 3 >= ~85 bp even if every window
+  traded), so a single BTC / ETH pair rule needs a large edge (~100 bp net per week-long pair) to be testable.

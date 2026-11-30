@@ -2485,3 +2485,13 @@ strategies prefer opposite regimes, which is the kind of pair the portfolio look
     `GroupStrategy.values` (Opus, test-first; the user's "Full 2b" covers shared two-leg code).
   - Open spec points (only if P02 or a successor is ever pursued): expiry vs maintenance break, UTC D1 for the ATR,
     re-signal after a stop.
+
+## 2026-11-30: I-156 BTC / ETH pair on Binance perps: PARKED on power (Continue.Research manual)
+
+- The user chose the venue: "Binance futures pair". New family `crypto_pairs`, crypto split (dev 2020-01 .. 2023-12).
+- Card I-156 (rule frozen in 37e108d before any data): daily 00:00 UTC log-ratio z over 120 days, +-2 crossing, exit at
+  the frozen mean or 20 days, equal notional, 12 bp cost per pair plus funding. SPECULATIVE (no forced counterparty).
+- Return-blind census (Opus, inline): 13 entries, mean hold 18.4 d, signal-free sd 671 bp, c 0.018, MDE 558 bp net,
+  pass chance 0.3 % at the halved 50 bp guess: **PARKED (M4), no return read**; ledger I156.
+- Reading: a single crypto pair is power-limited on four development years; a testable pair needs ~100 bp net per
+  week-long trade or many independent pairs (which is the closed cross-sectional reversal family).
