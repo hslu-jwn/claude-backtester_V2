@@ -2501,3 +2501,12 @@ strategies prefer opposite regimes, which is the kind of pair the portfolio look
 - Opus picked the ICT lever (HANDOFF Open 1; no money or account needed). The user accepted Opus's defaults for all
   nine open points; written into `docs/confluences.md` › ICT rule decisions (rule set by the user, 2026-11-30).
   Decided without chart examples. Expectation recorded: every ICT component measured so far is ~0 gross.
+
+## 2026-11-30: pair research: I-157 dual-class share spreads (the user: "Pair research"; Mode manual)
+
+- Opus picked dual-class share pairs (M13 real US shares; hard same-company anchor; 15 pairs cached in `alpaca_1d`)
+  over another crypto pair (I-156 power limit) and FTMO CFD pairs (M11, P01 / P02 killed). Rule frozen in 74e6dbd.
+- Return-blind census (Opus, inline): 569 entries on 243 weeks, hold 7.9 d, cost 20.4 bp, signal-free sd 106 bp,
+  c 0.193 > 0.03: **CLOSED (M4) before any return look**; ledger I157.
+- Reading: pair spreads with a hard anchor have tiny sd (17-60 bp a week on liquid pairs), so taker costs eat any
+  convergence; the pair engine (2b) has no runnable pair candidate on our venues and data today.

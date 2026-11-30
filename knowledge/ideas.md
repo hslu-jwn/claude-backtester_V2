@@ -2747,3 +2747,10 @@ similarity): here both legs are claims on the same company, so the spread has a 
   (distinct entry weeks), pass chance at a halved guessed gross (guess 40 bp per trade, halved 20 bp). PARK if < 15 %.
 - **Verdict (one look, only if the census passes):** PASSED needs net > 0, t >= 3.0 on entry-week means, halves
   2016-18 / 2019-21 both >= 25 % of the mean (M7), doubled cost > 0, without the 2 best trades > 0, >= 5 pairs net > 0.
+- **Census (2026-11-30, return-blind, `research/screens/2026-11-30_i157_share_class_census.py`):** 569 entries on 243
+  distinct weeks (15 pairs, 30-59 each), mean hold 7.9 days; Abdi-Ranaldo cost 20.4 bp per pair (2.5-58.5 by pair);
+  pooled signal-free sd 106 bp; c = 0.193 > 0.03: **CLOSED on power (M4), no return read**; pass chance 0.1 % at the
+  halved 20 bp guess. Per pair c 0.014 (UA/UAA) to 1.3; the tight pairs (GOOG/GOOGL sd 22 bp, BRK 17 bp over the hold)
+  stay above 0.03 even at a true 1 bp half-spread (~5 bp cost). Structural note: a hard anchor makes the spread sd
+  small, so the cost is a large share of any convergence; dual-class arbitrage needs sub-bp execution (market making),
+  not taker fills.

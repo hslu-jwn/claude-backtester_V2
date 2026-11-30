@@ -108,7 +108,7 @@ Since 2026-11-11 the per-idea record is `research/ledger.csv` (one row per idea 
   momentum (Sharpe 0.1-0.5, M4); residual short-term reversal on 2016+ real shares (M4); Binance perp-spot premium
   convergence (I-155: real before 2022, 12 entries since 2024-04); threshold rebalancing on US500 (I-111); pre-refunding
   and pre-auction Treasury days; leveraged-ETF close pressure (last-30-minute family); FRED ICE corporate indexes (3
-  years served only).
+  years served only); dual-class share spread reversion with taker fills (I-157: c 0.19).
 - Tuning stop, hold, signal frequency until the screen passes creates a new family and adds multiplicity (I52). Reversing a failed signal does not rescue it
   (strategy 3 and 1 reversed are no better).
 - Live leads (2026-11-12): none. F1a EURUSD European-hours short failed its 2008-2014 pre-sample check
