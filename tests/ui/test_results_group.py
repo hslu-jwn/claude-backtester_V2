@@ -75,3 +75,13 @@ def test_single_symbol_page_is_unchanged(tmp_path):
     text = str(results.layout(folder.name, tmp_path))
     assert "rs-trades" in text or "No trades" in text
     assert REFUSAL not in text
+
+
+def test_research_variant_id_resolves_a_group_variant(group_dir):
+    import shutil
+
+    variant = group_dir / "research" / "rid1" / "variants" / "v01"
+    shutil.copytree(group_dir / "20261008-120000_A-B", variant)
+    assert group_folder("research~rid1~v01", group_dir) == variant
+    for bad in ("research~..~v01", "research~rid1~..", "research~rid1~missing"):
+        assert group_folder(bad, group_dir) is None

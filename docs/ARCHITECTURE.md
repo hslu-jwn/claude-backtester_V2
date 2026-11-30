@@ -48,7 +48,10 @@ closed groups retain ordered fills and reconciled attribution. `group_runner.py`
 bounded leg/reference bundles and runs one shared job, discarding warm-up intents.
 It writes one statistical trade row per closed group, reconciled leg attribution,
 rejections, residual marks and source/settings provenance (see research-runner.md,
-Group runs). Group research/account/risk integration (2b) remains subsequent work.
+Group runs). 2b (2026-11-30) adds the `run_group` CLI and `GROUP_REGISTRY`, the group daily
+MTM (`analytics/daily.py`), pair research grids (`tools/group_research.py`), group gates
+(`tools/group_gates.py`), all-or-none pair sizing (`risk/sizer.py`) and the Results page pair
+view; floating-equity account simulation (2c) is not built.
 
 ```
 for each base-timeframe candle i (5m for strategy 1, 1m for strategy 2), oldest first:
