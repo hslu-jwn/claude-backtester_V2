@@ -108,3 +108,49 @@ def test_spec_from_symbol_info():
     )
     assert spec_from_symbol_info(info) == SymbolSpec(0.01, 0.01, 0.1, 0.1, 9)
     assert spec_from_symbol_info(info).value_per_unit == pytest.approx(1.0)
+
+
+# --- lots_for_group: all-or-none pair sizing (docs/risk-management.md > Group (pair) trades) ---
+from backtester.risk.sizer import GroupSized, lots_for_group
+
+
+def test_group_sizes_each_leg_with_its_weight_and_reports_realized_weights():
+    # budget 100k * 0.5 % = 500. Gold w 0.6 -> 300 / (5 x 100) = 0.6 lots (risk 300).
+    # Index w 0.4 -> 200 / (5.5 x 1) = 36.36 -> 36.3 lots (risk 199.65). total 499.65.
+    g = lots_for_group(100_000, 0.5, [(0.6, 5.0, GOLD), (0.4, 5.5, INDEX)])
+    assert isinstance(g, GroupSized)
+    assert g.lots == (0.6, 36.3) and g.reason == ""
+    assert g.risk_money == pytest.approx(300 + 199.65)
+    assert g.realized_weights == pytest.approx((300 / 499.65, 199.65 / 499.65))
+    assert sum(g.realized_weights) == pytest.approx(1)
+
+
+def test_group_all_or_none_when_one_leg_below_minimum():
+    # Index leg w 0.01 -> 5 / 5.5 = 0.9 raw -> still ok (min 0.1). Make it 0.0001: 0.05/5.5 -> below min.
+    g = lots_for_group(100_000, 0.5, [(0.9999, 5.0, GOLD), (0.0001, 5.5, INDEX)])
+    assert g.lots is None and g.risk_money == 0.0 and g.realized_weights == ()
+    assert "below the minimum lot 0.1" in g.reason
+
+
+def test_group_capped_leg_keeps_reason():
+    big = SymbolSpec(tick_size=0.01, tick_value=1.0, volume_min=0.01, volume_step=0.01, volume_max=0.2)
+    g = lots_for_group(100_000, 0.5, [(0.5, 5.0, big), (0.5, 5.0, GOLD)])
+    assert g.lots == (0.2, 0.5)
+    assert "capped at the maximum lot 0.2" in g.reason
+
+
+@pytest.mark.parametrize(
+    "legs",
+    [
+        [(1.0, 5.0, GOLD)],  # one leg
+        [(0.5, 5.0, GOLD), (0.6, 5.0, GOLD)],  # sum 1.1
+        [(0.5, 5.0, GOLD), (0.4, 5.0, GOLD)],  # sum 0.9
+        [(0.0, 5.0, GOLD), (1.0, 5.0, GOLD)],
+        [(-0.5, 5.0, GOLD), (1.5, 5.0, GOLD)],
+        [(float("nan"), 5.0, GOLD), (0.5, 5.0, GOLD)],
+        [(0.5, 0.0, GOLD), (0.5, 5.0, GOLD)],  # bad distance (from lots_for_risk)
+    ],
+)
+def test_group_rejects_bad_input(legs):
+    with pytest.raises(ValueError):
+        lots_for_group(100_000, 0.5, legs)

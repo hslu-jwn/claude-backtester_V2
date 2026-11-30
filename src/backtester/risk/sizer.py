@@ -69,3 +69,32 @@ def lots_for_risk(
             reason=f"{raw:.4f} lots is below the minimum lot {spec.volume_min:g}",
         )
     return Sized(lots, lots * per_lot, reason)
+
+
+@dataclass(frozen=True, slots=True)
+class GroupSized:
+    lots: tuple[float, ...] | None  # one per leg, None: no trade (all-or-none)
+    risk_money: float = 0.0  # total of what the leg lots really risk
+    realized_weights: tuple[float, ...] = ()  # each leg's real risk / total (rounding drift)
+    reason: str = ""
+
+
+def lots_for_group(balance: float, risk_percent: float, legs) -> GroupSized:
+    """Size a pair: leg i risks `balance * risk_percent / 100 * w_i` over its SL distance.
+
+    `legs` is a sequence of (weight, sl_distance, SymbolSpec). All-or-none: one leg below its
+    minimum lot means no trade. Spec: docs/risk-management.md > Group (pair) trades.
+    """
+    weights = [w for w, _, _ in legs]
+    if len(weights) < 2 or not all(math.isfinite(w) and w > 0 for w in weights):
+        raise ValueError("a group needs at least two legs with finite weights > 0")
+    if abs(sum(weights) - 1) > 1e-9:
+        raise ValueError("leg weights must sum to 1")
+    sized = [lots_for_risk(balance, risk_percent * w, d, spec) for w, d, spec in legs]
+    if any(s.lots is None for s in sized):
+        return GroupSized(None, reason="; ".join(s.reason for s in sized if s.lots is None))
+    total = sum(s.risk_money for s in sized)
+    return GroupSized(
+        tuple(s.lots for s in sized), total, tuple(s.risk_money / total for s in sized),
+        "; ".join(s.reason for s in sized if s.reason),
+    )

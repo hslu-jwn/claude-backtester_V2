@@ -350,6 +350,14 @@ The seven-strategy 2023 measurement informs a later user decision on the default
 - Handles trades that stay open past midnight (their floating P/L counts toward the new day).
 - **Output:** equity and balance curve, final balance, return %, max drawdown (% and $), longest drawdown, win rate, expectancy, profit factor, number of trades taken / skipped, worst day, results per month.
 
+### Group (pair) trades (two-leg 2b-5; spec: `docs/design/multi-symbol.md` > B)
+- **Allocation once per group:** `risk/sizer.py` `lots_for_group(balance, risk_percent, legs)` gives leg i the risk budget `balance * risk % * w_i` over its own stop distance (weights sum to 1), then applies the existing instrument value, lot step, minimum and maximum lot per leg.
+- **All-or-none:** if any leg is below its minimum lot the whole group is not traded (reason from the leg). Otherwise the result reports the **realized weights** (each leg's real risk / total), so lot-step rounding drift is visible, never hidden; no tolerance threshold is set.
+- **Counted once:** `trades.csv` has one row per closed group (R already weighted, `risk_weight` stays 1, never applied twice); `group_legs.csv` is read only for the floating mark-to-market (`daily_group_net_r_mtm`), never as trades.
+- **Monte Carlo** and the other trade-level consumers read the group rows, so a group is reshuffled as one unit (entry and exit together).
+- **Prop limits** (daily stop, FTMO loss) use the group's combined floating P/L at the Prague cut: group daily R x risk money, fed to `evaluate`. Two legs at -1.2 % and -0.8 % each stay under the 2 % stop alone and trigger it together.
+- **Not built:** full floating-equity account simulation of groups (2c).
+
 ### Monte Carlo (`risk/monte_carlo.py`)
 Kept in the base backtest (rule set by the user).
 - Samples **whole trading days** ⚙️ **1,000** times and simulates the account for each order with the same settings (sampling rules below).
