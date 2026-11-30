@@ -26,6 +26,8 @@ from backtester.strategy.gap_fade.config import GapFadeConfig
 from backtester.strategy.gap_fade.strategy import GapFade
 from backtester.strategy.gap_momentum.config import GapMomentumConfig
 from backtester.strategy.gap_momentum.strategy import GapMomentum
+from backtester.strategy.gold_silver_ratio.config import GoldSilverRatioConfig
+from backtester.strategy.gold_silver_ratio.strategy import GoldSilverRatio
 from backtester.strategy.group import GroupStrategy
 from backtester.strategy.h1_shock.config import H1ShockConfig
 from backtester.strategy.h1_shock.strategy import H1Shock
@@ -98,8 +100,13 @@ class GroupStrategySpec:
     strategy_cls: type[GroupStrategy]  # called as strategy_cls(config)
 
 
-# Pair / group strategies (design/multi-symbol.md > B); no real one exists yet.
-_GROUP_SPECS: tuple[GroupStrategySpec, ...] = ()
+# Pair / group strategies (design/multi-symbol.md > B).
+_GROUP_SPECS: tuple[GroupStrategySpec, ...] = (
+    GroupStrategySpec(
+        "gold_silver_ratio", "P02 · Gold/silver ratio (killed 2026-11-12; engine check only)",
+        GoldSilverRatioConfig, GoldSilverRatio,
+    ),
+)
 GROUP_REGISTRY: Mapping[str, GroupStrategySpec] = MappingProxyType(
     {s.name: s for s in _GROUP_SPECS}
 )

@@ -92,8 +92,8 @@ def test_unknown_strategy_is_a_parser_error(registered, root, tmp_path, capsys):
     assert not (tmp_path / "out").exists() and not trial_lines(tmp_path)
 
 
-def test_empty_registry_says_so(root, tmp_path, capsys):
-    assert not registry.GROUP_REGISTRY
+def test_empty_registry_says_so(root, tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(registry, "GROUP_REGISTRY", MappingProxyType({}))
     with pytest.raises(SystemExit) as e:
         run(root, tmp_path, strategy="anything")
     assert e.value.code == 2

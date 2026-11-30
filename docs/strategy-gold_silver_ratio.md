@@ -195,3 +195,48 @@ explicit authorization.
 10. **Financing swap:** Metal swap costs apply at each 17:00 NY rollover, with triple swap on Wednesday.
 
 ## Decisions by Opus
+
+## Engine check (2026-11-30)
+
+The user approved rebuilding the killed draft as an **engine check** of the two-leg engine: it must reproduce
+the 2026-11-12 pre-build screen (`research/screens/2026-11-12_pairs_screen.py`), is **not a new trial** and is
+**never tested** (no one-time MT5 run). The trading rules above are unchanged. Built: `strategy/gold_silver_ratio/`,
+registry name `gold_silver_ratio` (`GROUP_REGISTRY`). Assumptions decided by the builder (Sonnet, to be checked):
+
+1. **Daily close:** per leg the last closed M1 candle whose close time is on the date and <= `signal_hour_utc`
+   (21:00 UTC), found by looking back (at most 1500 closed candles) from the current candle; weekdays only; no
+   staleness limit, exactly as the screen (`t.time() <= 21:00`, last one wins).
+2. **Evaluation:** once per weekday, at the first union close at or after 21:00 UTC at which both legs have a candle
+   closing exactly now. If a leg has no daily close for that date, the date is not aligned and skipped (the screen's
+   intersection); the date is not retried later that day.
+3. **Signal:** `s = ln(XAU) - ln(XAG)` of the aligned closes; `z` and the previous `z` use the SAME frozen mean and
+   sample sd (ddof=1) of the 120 prior aligned closes; needs 121 aligned closes (120 prior plus the current).
+4. **Exit:** at the first later aligned close where `sign(s - frozen mean)` differs from the entry sign (zero counts
+   as different, like `np.sign`), or at the `max_hold_days`-th aligned close after entry. Requested through
+   `group_exits` at that close; the engine closes both legs at the next M1 open.
+5. **After an exit:** no signal is evaluated at the exit close; the next one is evaluated at the next aligned close
+   (the screen's `i = j + 1`). After a **stop** exit (the engine closes both legs inside a day, no request from the
+   strategy) the slot frees when the group closes; the first signal evaluation is the next aligned close after that
+   moment, and it still needs a fresh crossing (z > 2 with the previous z <= 2). The screen has no stops, so this is
+   the one place where the build differs from it by design.
+6. **Position state:** the strategy treats a pair as open from its intent until `on_group_closed`. An intent that never
+   fills (rejected or expired; the engine gives no callback) lapses `expiry_minutes + 2` minutes after the intent as
+   soon as it is absent from `open_groups`; this needs at least one ready callback between entry and the next
+   evaluation (always true on continuous M1 data).
+7. **Quantities:** `1 / P` of each leg's daily close (equal gross notional). **Stop distance** per leg =
+   `stop_atr x` Wilder ATR(14) of the leg's completed D1 bars (UTC day boundary, `Atr` from `detectors/atr.py`),
+   fed only with bars closed by `now`; no entry if either ATR is still in warm-up.
+8. **D1 freshness:** `ReferenceInput.max_age` is one value for M1 and D1. It is 5 days (covers weekend and holidays
+   for D1), `require_contiguous=False` (the default always-open calendar would flag weekends and the maintenance
+   break as holes). M1 freshness is therefore checked in the strategy: both legs need a candle closing exactly
+   `now`. D1 bars use the UTC day boundary, not the 17:00 New York day (no 21:00 UTC boundary exists in the
+   `DayBoundary` options); the bar of the signal day is never closed at 21:00, so the ATR always covers prior days.
+   `warmup_days=200` (120 aligned weekdays plus ATR).
+9. **Entry order:** `GroupOrder` at `now`, `NEXT_OPEN_ALL_OR_NONE`, `ALL_LEGS_NEXT_OPEN_AFTER_STOP`,
+   `expiry_minutes=5.0` (spec value, unchanged).
+
+**Open conflict (not fixed; needs the user):** XAUUSD has a daily maintenance break 21:00-22:00 UTC in US summer, so
+after a 21:00 signal close the next M1 open is 22:00 and the 5-minute expiry rejects every summer entry
+(`expired`). In winter the break is 22:00-23:00 and entries fill at 21:00. Options: a longer expiry (changes a spec
+value), or a signal hour before the break; neither was changed here. The engine check therefore reproduces the
+screen only for entries that can fill, unless the user decides.
