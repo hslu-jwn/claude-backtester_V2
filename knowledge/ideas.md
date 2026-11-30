@@ -2687,3 +2687,28 @@ spot inventory collect; limits to arbitrage (capital, spot shorting) keep the ga
 - **Fee question closed (2026-11-29, return-blind count, `... census_test`):** with BNB-discount spot and maker perp fees
   (~19 bp) the development gates would pass, but 2024-04 .. 2026-10 has only 12 entries on the 5 coins (2024: 9): no
   testable or tradable volume left at this band; no maker-fee card.
+
+### I-156 BTC / ETH log-ratio z-score reversion on Binance USD-M perps (family `crypto_pairs`, new; registered 2026-11-30 before any data look; Continue.Research manual, the user: "Binance futures pair")
+Source: none specific: the retail / textbook pairs rule (Chan, EC p.108-112 cointegration pairs; Krauss 2017 survey: pairs
+edges decay and betas drift), applied to the two most liquid perps. Label SPECULATIVE. The new two-leg engine (2b) is
+the reason to look; there is no forced counterparty, so the prior is low.
+- **Mechanism (hypothesis):** BTC and ETH share the crypto market factor; idiosyncratic flow shocks (ETH-specific news,
+  rotation) push the log ratio away from its recent mean and partly revert within weeks.
+- **Causal graph:** signal z (ratio vs 120-day mean) -> outcome (equal-notional pair return over the hold); mechanism:
+  transient relative flow. Confounders: market-wide moves (ETH beta to BTC > 1: a crash moves the ratio; proxy: BTC
+  20-day return, reported by sign), regime trends in the ratio (2020-21 ETH rally; proxy: the 120-day slope of s).
+  No collider / mediator controls. **Placebo (implied absence):** entries delayed 10 days after the signal must earn
+  less than on-time entries (report only).
+- **Rule (frozen now):** daily close = last M1 close <= 00:00 UTC of each day where both perps have one; s = ln(BTCUSDT)
+  - ln(ETHUSDT); z over the 120 prior aligned closes (sample sd); enter when z crosses outside +-2.0 (short the rich leg,
+  long the cheap one, equal gross notional) at the next M1 open; exit at the first daily close where s crosses the
+  frozen entry mean, or after 20 closes; one pair at a time; no leg stops in the screen (as the P02 screen). Net per
+  pair per unit gross notional = 0.5 x (long leg return - short leg return) - 10 bp taker (5 bp per side per leg)
+  - 2 bp slippage + funding on each leg (signed, Binance settlements strictly inside the hold).
+- **Split:** crypto split (new family): development 2020-01-01 .. 2023-12-31, one test from 2024-01-01.
+- **Census first (return-blind):** entries, mean hold, and the signal-free sd of the equal-notional pair return over
+  windows of the census's hold lengths at random start days; then M4 (c = cost / sd over the hold; c > 0.03 closes
+  without a look) and the pass chance at a halved guessed gross (guess: 100 bp per pair, halved 50 bp). PARK if the
+  pass chance is < 15 %.
+- **Verdict (one look, only if the census passes):** PASSED needs net > 0, t >= 3.0, halves 2020-21 / 2022-23 both > 0,
+  doubled cost > 0, without the 2 best trades > 0; then a GROUP_REGISTRY strategy and pair gates before any test.
