@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from backtester.core.models import Direction
+from backtester.core.models import Direction, Timeframe
 from backtester.core.series import SeriesView
 from backtester.detectors.base import Detector, Event
 from backtester.detectors.order_block import leg_color
@@ -81,10 +81,10 @@ class OrderBlockV2Detector(Detector[OrderBlockV2 | ZoneTransition]):
         symbol: str,
         swing_config: SwingConfig | None = None,
         sweep_config: SweepConfig | None = None,
+        timeframe: Timeframe | None = None,  # needed with a doji-share minimum timeframe (ICT)
     ) -> OrderBlockV2Detector:
-        return cls(
-            (swing_config or SwingConfig()).doji_threshold(symbol), sweep_config=sweep_config
-        )
+        doji = (swing_config or SwingConfig()).doji_threshold(symbol, timeframe)
+        return cls(doji, sweep_config=sweep_config)
 
     @property
     def open_obs(self) -> list[ZoneBox]:

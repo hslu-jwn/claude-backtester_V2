@@ -49,7 +49,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from numbers import Integral
 
-from backtester.core.models import Candle, Direction
+from backtester.core.models import Candle, Direction, Timeframe
 from backtester.core.series import SeriesView
 from backtester.detectors.atr import Atr
 from backtester.detectors.base import Detector, Event
@@ -209,9 +209,13 @@ class SweepDetector(Detector[LiquiditySweep]):
 
     @classmethod
     def for_symbol(
-        cls, symbol: str, config: SwingConfig | None = None, sweep: SweepConfig | None = None
+        cls,
+        symbol: str,
+        config: SwingConfig | None = None,
+        sweep: SweepConfig | None = None,
+        timeframe: Timeframe | None = None,  # needed with a doji-share minimum timeframe (ICT)
     ) -> SweepDetector:
-        return cls((config or SwingConfig()).doji_threshold(symbol), sweep)
+        return cls((config or SwingConfig()).doji_threshold(symbol, timeframe), sweep)
 
     def update(self, view: SeriesView) -> list[LiquiditySweep]:
         # the swing detector inside checks the call order (once per candle, in order)

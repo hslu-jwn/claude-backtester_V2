@@ -2,7 +2,8 @@
 
 Spec: confluences.md › ICT rule decisions (rule set by the user, 2026-11-30), points 1, 2,
 3, 6, 7. Order block v2 is `order_block_v2.py` (pass `sweep_config=ICT_SWEEP`); SMT is a later step. Callers must pass the candle timeframe to
-`SwingConfig.doji_threshold(symbol, timeframe)` (the 4h-and-above doji share needs it).
+`SwingConfig.doji_threshold(symbol, timeframe)` (the 4h-and-above doji share needs it); the
+OB v2 and sweep `for_symbol` factories take it as `timeframe=`.
 """
 
 from __future__ import annotations

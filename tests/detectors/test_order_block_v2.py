@@ -142,3 +142,19 @@ def test_no_lookahead():
     for n in range(1, len(ohlc) + 1):
         prefix = run(ohlc[:n])
         assert prefix == [e for e in emitted if e.confirmed_index < n]
+
+
+def test_for_symbol_takes_the_timeframe_the_ict_doji_share_needs():
+    # ICT swings: 10 % range share only from H4; below it the fixed XAUUSD amount (review 2026-11-30)
+    from backtester.core.models import Timeframe
+    from backtester.detectors.ict import ICT_DETECTORS, ICT_SWEEP
+    from backtester.detectors.swings import SwingConfig
+
+    swings = ICT_DETECTORS.swings
+    m5 = OrderBlockV2Detector.for_symbol("XAUUSD", swings, ICT_SWEEP, Timeframe.M5)
+    assert m5.doji_max_body == SwingConfig().doji_threshold("XAUUSD")
+    h4 = OrderBlockV2Detector.for_symbol("XAUUSD", swings, ICT_SWEEP, Timeframe.H4)
+    assert h4.doji_max_body == swings.doji_threshold("XAUUSD", Timeframe.H4)
+    assert SweepDetector.for_symbol("XAUUSD", swings, ICT_SWEEP, Timeframe.H4).doji_max_body == (
+        h4.doji_max_body
+    )
