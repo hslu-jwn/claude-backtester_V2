@@ -50,3 +50,23 @@ history (e.g. Norgate) only if a carded idea needs it.
 
 Opus: Databento first (likely free for daily bars, clean API; but only 2010+, i.e. ~11.7 development years); Norgate only
 if a card needs pre-2010 per-contract history for power.
+
+## Price update 2026-11-30 (the user: "Price futures data"; one Sonnet web subagent, vendor pages)
+
+Need: per-contract (expired included) ZN ZF ZB ZT ES NQ (+ CL GC), daily and 1-minute, 2010+, for futures calendar
+spreads in the pair engine (2b). UNVERIFIED = not read on the vendor's own page.
+
+| Vendor | Coverage | Bars | Price, licence | Read on |
+|---|---|---|---|---|
+| Databento GLBX.MDP3 | CME Globex since 2010, every contract (raw symbols); pre-2017-05 from FIX files | 1m, 1d (settlement / OI not confirmed) | pay as you go from $0.50 / GB, $125 free credit; plans $199 / $1,750 / $4,500 a month | databento.com/futures, catalog (pricing page unreadable) |
+| Norgate futures | ~100 markets; ZN 1982, ZF 1988, ZB 1978, ZT 1990, ES 1997, NQ 1999, CL 1983, GC 1979; expired contracts not stated | daily | $148.50 / 6 months, $270 / 12 months; subscription | futurespackage.php, data-content-tables.php |
+| FirstRate "Futures Most Active" | 130 markets, each expired contract its own file, 2008+ | 1m .. 1d, no settlement / OI stated | price not readable ($299 one-off UNVERIFIED); updates $59.95 / month after 1 month | firstratedata.com/b/29 |
+| Kibot | individual contracts 2009+ | 1m, daily | Top 10 $400, Top 25 $600, All $820, one-off (files kept, 1-year download access); custom ES 1m $110 | kibot.com/Buy/pricing.aspx |
+| Portara (CQG) | individual or continuous, long history (UNVERIFIED) | 1m, daily | $330 per market 1m full history ($220 special) | portaracqg.com/?p=3311 |
+| CSI Unfair Advantage | many contracts | daily | $20 trial (21 days); ~$37 / month UNVERIFIED | csidata.com |
+
+Six markets: Databento ~5 GB of 1m bars, about $3 (estimate; the free metadata cost call gives the exact figure,
+inside the $125 credit); Kibot $820 (All); Portara ~$1,320-1,980; Norgate $270 a year (daily only); FirstRate ~$299
+(UNVERIFIED). No vendor page showed per-contract settlement or open interest: check samples before buying.
+Opus: Databento first (free credit, API, exact cost before download); Kibot All as the one-off fallback.
+No carded idea needs this data yet (the CME Treasury roll study is unread), so buying is a bet on future cards.
