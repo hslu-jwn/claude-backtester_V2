@@ -2463,3 +2463,13 @@ strategies prefer opposite regimes, which is the kind of pair the portfolio look
   waits for its three logs; forward book report renders with empty members. Known harmless noise: a RuntimeWarning
   for a zero-volume coin week in the shared I-78 flow feature (NaN, dropped as in I-78). Baseline 6,114 passed, ruff
   clean.
+
+## 2026-11-30: P02 gold / silver rebuilt as an engine check of two-leg 2b (Continue.Research, manual)
+
+- The user asked to "Research a pair". Opus's reading (asked, numbered): M11 blocks new FTMO CFD signal screens, P01 /
+  P02 were killed on 2026-11-12, equity pairs / FX baskets / AUDNZD are closed or on the stop list. Open: venue
+  (a named FTMO CFD look, Binance perps, or shares / futures).
+- **The user, 2026-11-30: "Yes, engine check"**: rebuild P02 from `docs/strategy-gold_silver_ratio.md` through the new
+  pair engine, only to reproduce the 2026-11-12 screen (22 trades, gross +20.4 bp, net -14.1 bp). Not a new trial, not
+  counted in the ledger, never tested; P02 stays KILLED.
+- Build: Claude Sonnet subagent (medium), Opus review; real-data run by Opus.
