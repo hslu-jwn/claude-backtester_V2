@@ -2510,3 +2510,15 @@ strategies prefer opposite regimes, which is the kind of pair the portfolio look
   c 0.193 > 0.03: **CLOSED (M4) before any return look**; ledger I157.
 - Reading: pair spreads with a hard anchor have tiny sd (17-60 bp a week on liquid pairs), so taker costs eat any
   convergence; the pair engine (2b) has no runnable pair candidate on our venues and data today.
+
+## 2026-11-30: harvest batch T0226-T0231 for the pair engine (the user: "Data harvest for pairs"; Mode manual)
+
+- 4 search cells (energy crack / calendar spreads, Treasury futures roll spreads, index futures roll spreads,
+  precious-metal spreads) + 2 canaries; 5 Claude Sonnet subagents, nonsense canary on Haiku; no downloads.
+- 10 raw ideas: 0 kept, 3 parked (FX carry x2 needs_data, platinum 4-9 am bias needs_data), 7 rejected (untestable /
+  schema). Known canary passes (Lustig et al., Koijen et al.). Nonsense canary returned one real but off-query blog
+  (platinum time-of-day bias; quote found on the page): soft fail, Haiku not used for canaries again.
+- No idea at score >= 6, so no card. Reading: published spread effects either need non-free data (per-contract
+  Treasury / index futures, repo, CIT positions) or sit in closed families (gold / silver P02, energy roll I-115,
+  I-119, crack I-121). Unopened lead: the CME / Quantitative Brokers Treasury roll-period calendar-spread study
+  (pages timed out); it needs per-contract Treasury futures history, which we do not have (HANDOFF: no paid futures data).
