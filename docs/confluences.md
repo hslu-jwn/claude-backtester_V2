@@ -7,6 +7,9 @@
 Settle the open points of `knowledge/research/reports/2026-11-19_idea-sources-and-ict.md` › B (decided without chart
 examples; the user may refine them on the chart later). Code follows in its own steps; until a point is built, its
 section below says so.
+**Scope (rule set by the user, 2026-11-30: "Yes, keep old"):** these rulings apply to new strategies through a
+separate ICT settings set; existing strategies keep their current detector settings, so their results and the golden
+lists stay identical. The shared defaults (`DEFAULT_DETECTORS`, `SweepConfig()`) do not change.
 
 1. **Sweep tolerance:** `equal_tolerance_atr` = **0.05** (a high within 0.05 x ATR(14) of the sweep's timeframe of the
    most extreme of the last N counts as the level). › Liquidity sweep.
