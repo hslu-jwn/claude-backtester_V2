@@ -2473,3 +2473,15 @@ strategies prefer opposite regimes, which is the kind of pair the portfolio look
   pair engine, only to reproduce the 2026-11-12 screen (22 trades, gross +20.4 bp, net -14.1 bp). Not a new trial, not
   counted in the ledger, never tested; P02 stays KILLED.
 - Build: Claude Sonnet subagent (medium), Opus review; real-data run by Opus.
+- **Engine check result (Opus, 2026-11-30; dev 2015-01-01 .. 2021-09-13; not counted, P02 stays KILLED):**
+  - Screen copy (stops off at 1,000 ATR, expiry 180 min): all 22 screen signals reproduced (21 closed, the last one
+    left unresolved at end of data instead of a forced exit, as the design requires); mean gross +15.6 bp per pair
+    vs the screen's +20.4 (fills at the next M1 open instead of the 21:00 close; Friday signals fill after the weekend).
+  - Spec as written: 25 of 41 intents expire (the 5-minute expiry vs the 21:00-22:00 UTC summer maintenance break),
+    15 closed, gross -3.73 R, net -4.88 R, costs 1.15 R; group gates integrity pass on both runs (real data).
+  - Bugs found and fixed: (1) the strategy dropped days without an exact 21:00 candle (fixed to the screen's last close
+    <= 21:00); (2) leg values: the runner valued legs per lot (XAU 100, XAG 5,000 oz) while equal-notional quantities
+    are per ounce, so silver carried ~50x gold's notional (weights 0.01 / 0.99, now 0.39 / 0.61). Shared fix:
+    `GroupStrategy.values` (Opus, test-first; the user's "Full 2b" covers shared two-leg code).
+  - Open spec points (only if P02 or a successor is ever pursued): expiry vs maintenance break, UTC D1 for the ATR,
+    re-signal after a stop.

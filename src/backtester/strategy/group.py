@@ -8,6 +8,7 @@ it neither executes orders nor changes the legacy Order/TradeResult contracts.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from enum import Enum
@@ -100,6 +101,9 @@ class GroupStrategy(ABC):
 
     legs: tuple[str, ...]
     references: tuple[ReferenceInput, ...] = ()
+    # Value of one price unit per quantity that the strategy's quantities assume (e.g. 1.0 per
+    # ounce for equal-notional legs); None: the runner's per-lot cost-table values.
+    values: Mapping[str, float] | None = None
 
     @abstractmethod
     def on_group_candle(self, now: datetime, market: MarketView) -> list[GroupOrder]:

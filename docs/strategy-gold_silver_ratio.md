@@ -206,9 +206,10 @@ registry name `gold_silver_ratio` (`GROUP_REGISTRY`). Assumptions decided by the
 1. **Daily close:** per leg the last closed M1 candle whose close time is on the date and <= `signal_hour_utc`
    (21:00 UTC), found by looking back (at most 1500 closed candles) from the current candle; weekdays only; no
    staleness limit, exactly as the screen (`t.time() <= 21:00`, last one wins).
-2. **Evaluation:** once per weekday, at the first union close at or after 21:00 UTC at which both legs have a candle
-   closing exactly now. If a leg has no daily close for that date, the date is not aligned and skipped (the screen's
-   intersection); the date is not retried later that day.
+2. **Evaluation:** once per weekday date, at the first union M1 close at or after 21:00 UTC of that date (if none
+   happens that date, at the first union close after it; the evaluation still belongs to that date). Each leg's daily
+   close is its last closed M1 close at or before 21:00 of the date; the date is aligned iff both legs have one (the
+   screen's intersection), otherwise it is skipped. A leg need not have a candle closing exactly at 21:00.
 3. **Signal:** `s = ln(XAU) - ln(XAG)` of the aligned closes; `z` and the previous `z` use the SAME frozen mean and
    sample sd (ddof=1) of the 120 prior aligned closes; needs 121 aligned closes (120 prior plus the current).
 4. **Exit:** at the first later aligned close where `sign(s - frozen mean)` differs from the entry sign (zero counts
@@ -228,8 +229,7 @@ registry name `gold_silver_ratio` (`GROUP_REGISTRY`). Assumptions decided by the
    fed only with bars closed by `now`; no entry if either ATR is still in warm-up.
 8. **D1 freshness:** `ReferenceInput.max_age` is one value for M1 and D1. It is 5 days (covers weekend and holidays
    for D1), `require_contiguous=False` (the default always-open calendar would flag weekends and the maintenance
-   break as holes). M1 freshness is therefore checked in the strategy: both legs need a candle closing exactly
-   `now`. D1 bars use the UTC day boundary, not the 17:00 New York day (no 21:00 UTC boundary exists in the
+   break as holes). M1 freshness is not limited (the daily close may be hours old, as in the screen). D1 bars use the UTC day boundary, not the 17:00 New York day (no 21:00 UTC boundary exists in the
    `DayBoundary` options); the bar of the signal day is never closed at 21:00, so the ATR always covers prior days.
    `warmup_days=200` (120 aligned weekdays plus ATR).
 9. **Entry order:** `GroupOrder` at `now`, `NEXT_OPEN_ALL_OR_NONE`, `ALL_LEGS_NEXT_OPEN_AFTER_STOP`,
@@ -240,3 +240,8 @@ after a 21:00 signal close the next M1 open is 22:00 and the 5-minute expiry rej
 (`expired`). In winter the break is 22:00-23:00 and entries fill at 21:00. Options: a longer expiry (changes a spec
 value), or a signal hour before the break; neither was changed here. The engine check therefore reproduces the
 screen only for entries that can fill, unless the user decides.
+
+Engine-check finding (Opus, 2026-11-30): the runner's default leg values are the cost table's per-lot values
+(XAUUSD 100, XAGUSD 5,000 oz), so the 1/P quantities gave silver ~50x gold's notional (weights ~0.01 / 0.99).
+The strategy now declares `values` = 1.0 per ounce for both legs (this spec's v_i(0) = 1); `GroupStrategy.values`
+is the shared hook (`group_runner.run_group` uses it unless the caller passes values).

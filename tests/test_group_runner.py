@@ -4,6 +4,7 @@ import csv
 import json
 from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
+from types import MappingProxyType
 
 import pytest
 from m1_frames import m1
@@ -280,3 +281,17 @@ def test_real_residual_keeps_stale_peer_mark(sources, tmp_path):
     folder = group_runner.write_group_results(result, tmp_path / "out", "r", {})
     saved = json.loads((folder / "unresolved.json").read_text(encoding="utf-8"))
     assert saved[0]["open_legs"][0]["mark_time"] == at(2).isoformat()
+
+
+def test_strategy_declared_values_are_used_unless_the_caller_overrides(sources, tmp_path):
+    class Unit(Toy):
+        values = MappingProxyType({"A": 3.0, "B": 0.5})  # the valuation its quantities assume
+
+    declared = group_runner.run_group(Unit(), DAY, DAY, sources, costs())
+    assert dict(declared.values) == {"A": 3.0, "B": 0.5}
+    folder = group_runner.write_group_results(declared, tmp_path, "unit", {})
+    assert json.loads((folder / "settings.json").read_text())["values"] == {"A": 3.0, "B": 0.5}
+    override = group_runner.run_group(Unit(), DAY, DAY, sources, costs(), values={"A": 2, "B": 1})
+    assert dict(override.values) == {"A": 2, "B": 1}
+    default = group_runner.run_group(Toy(), DAY, DAY, sources, costs())
+    assert dict(default.values) == {s: costs().for_symbol(s).value_per_price_unit for s in "AB"}

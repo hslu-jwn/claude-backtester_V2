@@ -60,7 +60,7 @@ class Rec(GoldSilverRatio):
         return ids
 
 
-def inputs(ratios, missing=(), big_d1=(), xag=20.0, half=(500.0, 5.0)):  # wide stops by default
+def inputs(ratios, missing=(), big_d1=(), xag=20.0, half=(500.0, 5.0), silver_at=None):  # wide stops by default
     days = weekdays(len(ratios))
     out = {}
     for sym in ("XAUUSD", "XAGUSD"):
@@ -74,7 +74,10 @@ def inputs(ratios, missing=(), big_d1=(), xag=20.0, half=(500.0, 5.0)):  # wide 
             if sym == "XAGUSD" and k in missing:
                 continue
             p = ratios[k] * xag if sym == "XAUUSD" else xag
-            for hh, mm in ((12, 0), (20, 59), (21, 0)):  # noon: a callback between two evaluations
+            times = ((12, 0), (20, 59), (21, 0))
+            if sym == "XAGUSD" and k in (silver_at or {}):  # this day: only these candles, at this price
+                times, p = silver_at[k]
+            for hh, mm in times:  # noon: a callback between two evaluations
                 m.append(Candle(utc(day, hh, mm), p, p, p, p))
         out[sym] = (CandleSeries(sym, Timeframe.M1, m), CandleSeries(sym, Timeframe.D1, d1))
     return out
@@ -149,6 +152,23 @@ def test_timeout_exit_after_max_hold_closes():
 def test_missing_leg_date_is_not_aligned():
     short, _ = run([*BASE, 60], missing={3})  # 11 days, one unaligned: ten closes only
     longer, _ = run([*BASE, 52, 60], missing={3})
+    assert short.orders == [] and len(longer.orders) == 1
+
+
+def test_leg_without_a_candle_at_the_cutoff_uses_its_last_earlier_close():
+    # Silver's last candle of the signal day closes 20:58 at 25 (no 20:59 / 21:00 candle): the
+    # date is still aligned and silver's daily close is 25, so gold (1200) is cheap, not rich.
+    s, _ = run([*BASE, 60], silver_at={10: (((20, 57),), 25.0)})
+    order, = s.orders
+    assert order.legs[0].direction is Direction.BULLISH
+    assert order.legs[1].quantity == pytest.approx(1 / 25)
+    assert order.intent_time == utc(weekdays(11)[-1], 21)  # first union close at or after 21:00
+
+
+def test_leg_with_no_close_by_the_cutoff_skips_the_date():
+    late = {3: (((21, 30),), 20.0)}  # silver's only candle that day closes 21:31
+    short, _ = run([*BASE, 60], silver_at=late)
+    longer, _ = run([*BASE, 52, 60], silver_at=late)
     assert short.orders == [] and len(longer.orders) == 1
 
 
@@ -227,3 +247,9 @@ def test_run_group_round_trip_on_a_synthetic_cache(tmp_path):
     fills = result.fills[group.group_id]
     assert fills[0].entry_time == utc(days[11], 21) and fills[0].exit_time == utc(days[13], 21)
     assert math.isfinite(group.r_net) and not result.unresolved
+
+
+def test_quantities_are_per_ounce_so_both_legs_are_valued_at_one():
+    # Spec: equal gross USD notional, v_i(0) = 1.0; the cost table's per-lot values (100 / 5000 oz)
+    # would give silver 50x gold's notional.
+    assert GoldSilverRatio().values == {"XAUUSD": 1.0, "XAGUSD": 1.0}

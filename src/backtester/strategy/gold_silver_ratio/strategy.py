@@ -1,9 +1,8 @@
 """Gold / silver ratio reversion, engine check only. Spec: strategy-gold_silver_ratio.md
 > Rule and definitions, > Engine check (2026-11-30).
 
-Evaluated once per weekday at the first union close at or after HH:00 UTC at which both legs
-have a candle closing exactly now. Daily close of a leg = its last M1 close at or before HH:00
-of that date, found by looking back in the closed M1 view (never forward).
+Evaluated once per weekday at the first union close at or after HH:00 UTC of that date.
+Daily close of a leg = its last M1 close at or before HH:00 of that date, found by looking back in the closed M1 view (never forward).
 """
 
 from __future__ import annotations
@@ -11,6 +10,7 @@ from __future__ import annotations
 from datetime import UTC, date, datetime, time, timedelta
 from math import log
 from statistics import fmean, stdev
+from types import MappingProxyType
 
 from backtester.core.market import MarketView, ReferenceInput
 from backtester.core.models import Direction, Timeframe
@@ -35,6 +35,7 @@ def _sign(x: float) -> int:
 
 class GoldSilverRatio(GroupStrategy):
     legs = (GOLD, SILVER)
+    values = MappingProxyType({GOLD: 1.0, SILVER: 1.0})  # spec: quantities per ounce, v_i(0) = 1
 
     def __init__(self, config: GoldSilverRatioConfig | None = None):
         self.config = config or GoldSilverRatioConfig()
@@ -69,12 +70,17 @@ class GoldSilverRatio(GroupStrategy):
         return gid in self._open_ids or now - intent <= window
 
     def on_group_candle(self, now: datetime, market: MarketView) -> list[GroupOrder]:
-        cfg, day = self.config, now.date()
-        if (day.weekday() > 4 or now.time() < time(cfg.signal_hour_utc) or self._done == day):
+        cfg = self.config
+        # The latest weekday whose cut-off (HH:00 UTC) has passed; it is evaluated at the first
+        # union close after that, which may fall on a later calendar date (e.g. Friday, seen Sunday).
+        day = now.date() if now.time() >= time(cfg.signal_hour_utc) else now.date() - timedelta(1)
+        while day.weekday() > 4:
+            day -= timedelta(1)
+        if self._done is not None and day <= self._done:
             return []
         m1 = {s: market.views[s][Timeframe.M1] for s in self.legs}
-        if any(v is None or v.current.ts + _MINUTE != now for v in m1.values()):
-            return []  # a leg has no candle closing now; try the next union close
+        if any(v is None for v in m1.values()):
+            return []
         self._done = day
         closes = {s: self._daily_close(m1[s], day) for s in self.legs}
         if None in closes.values():

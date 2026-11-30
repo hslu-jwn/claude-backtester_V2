@@ -82,6 +82,10 @@ MTM series, never legs: net R under the cost stresses and the circular block boo
 "partial (group diagnostics unavailable: see research.json)"; the tool never reports the research
 gates as passed. Exit code 1 if integrity fails.
 
+A `GroupStrategy` may declare `values` (value of one price unit per quantity its quantities assume, e.g. 1.0 per
+ounce for equal-notional legs); `run_group` uses them unless the caller passes values, else the cost table's
+per-lot values. Quantities and values must use the same unit, or the leg weights are wrong.
+
 ## Weekly market closures
 
 Decision by Opus, 2026-11-10: a regular weekly instrument closure is a market closure,

@@ -164,6 +164,7 @@ class _PeriodStrategy(GroupStrategy):
     def __init__(self, strategy, start, end):
         self.strategy, self.start, self.end = strategy, start, end
         self.legs, self.references = strategy.legs, strategy.references
+        self.values = strategy.values
 
     def on_group_candle(self, now, market):
         orders = self.strategy.on_group_candle(now, market)
@@ -190,6 +191,7 @@ def run_group(
     dates include their full day. No end-of-data liquidation is synthesized.
     """
     inputs = load_group_inputs(strategy, start, end, sources)
+    values = strategy.values if values is None else values
     if values is None:
         used = {s: cfg.for_symbol(s).value_per_price_unit for s in strategy.legs}
     elif isinstance(values, Mapping):
