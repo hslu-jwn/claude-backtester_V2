@@ -24,6 +24,14 @@ intermediate closed-peer attribution for residual groups, and UI remain work for
 2b; this compatibility export does not certify those diagnostics or authorize tests
 on holdout data. See `group_runner.py` for the complete increment assumptions.
 
+Command line (increment 2b-1): `python -m backtester.run_group <strategy> --start D --end D
+[--out DIR] [--cache-dir DIR] [--family NAME]` runs a strategy of `GROUP_REGISTRY`
+(`strategy/registry.py`, separate from the single-symbol `REGISTRY`; a name is in only one;
+currently empty) with its default config, writes the artifacts above with the config in
+`settings.json`, prints groups closed / unresolved / rejected, net R and win rate over closed
+groups, and appends one trial-log line from the group observations (symbols = the legs).
+No data for a leg is a parser error (exit 2) and leaves no folder.
+
 ## Weekly market closures
 
 Decision by Opus, 2026-11-10: a regular weekly instrument closure is a market closure,

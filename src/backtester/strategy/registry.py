@@ -26,6 +26,7 @@ from backtester.strategy.gap_fade.config import GapFadeConfig
 from backtester.strategy.gap_fade.strategy import GapFade
 from backtester.strategy.gap_momentum.config import GapMomentumConfig
 from backtester.strategy.gap_momentum.strategy import GapMomentum
+from backtester.strategy.group import GroupStrategy
 from backtester.strategy.h1_shock.config import H1ShockConfig
 from backtester.strategy.h1_shock.strategy import H1Shock
 from backtester.strategy.london_fix.config import LondonFixConfig
@@ -87,6 +88,46 @@ _SPECS = (
 )  # fmt: skip
 
 REGISTRY: Mapping[str, StrategySpec] = MappingProxyType({s.name: s for s in _SPECS})
+
+
+@dataclass(frozen=True, slots=True)
+class GroupStrategySpec:
+    name: str  # `run_group.py <name>`, results settings.json
+    label: str
+    config_cls: type  # frozen dataclass with the spec defaults
+    strategy_cls: type[GroupStrategy]  # called as strategy_cls(config)
+
+
+# Pair / group strategies (design/multi-symbol.md > B); no real one exists yet.
+_GROUP_SPECS: tuple[GroupStrategySpec, ...] = ()
+GROUP_REGISTRY: Mapping[str, GroupStrategySpec] = MappingProxyType(
+    {s.name: s for s in _GROUP_SPECS}
+)
+
+
+def _check_disjoint(group_registry: Mapping[str, GroupStrategySpec]) -> None:
+    both = set(group_registry) & set(REGISTRY)
+    if both:
+        raise ValueError(f"names in both registries: {sorted(both)}")
+
+
+_check_disjoint(GROUP_REGISTRY)
+
+
+def group_default_config(name: str) -> object:
+    """The config of a group strategy with the spec defaults."""
+    try:
+        return GROUP_REGISTRY[name].config_cls()
+    except KeyError:
+        known = ", ".join(GROUP_REGISTRY) or "none"
+        raise ValueError(f"unknown group strategy {name!r} (known: {known})") from None
+
+
+def make_group_strategy(config: object) -> GroupStrategy:
+    for spec in GROUP_REGISTRY.values():
+        if isinstance(config, spec.config_cls):
+            return spec.strategy_cls(config)
+    raise TypeError(f"no registered group strategy for a {type(config).__name__} config")
 
 
 def spec_for_config(config: object) -> StrategySpec:
