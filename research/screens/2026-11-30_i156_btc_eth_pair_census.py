@@ -5,7 +5,7 @@ any trade return or direction outcome; then the signal-free sd of the equal-noti
 of the census's hold lengths (direction-free: |pair return| distribution only enters through its sd), and M4.
 """
 import math
-from datetime import UTC, date, datetime, time
+from datetime import date
 
 import numpy as np
 
