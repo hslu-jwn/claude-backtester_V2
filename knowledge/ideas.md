@@ -2718,3 +2718,32 @@ the reason to look; there is no forced counterparty, so the prior is low.
   no return read.** Structural note: c <= 0.03 needs holds of about 7 days or more (sd >= ~400 bp at ~156 bp per
   sqrt(day)); four years hold at most ~200 such non-overlapping windows (MDE at t 3 >= ~85 bp even if every window
   traded), so a single BTC / ETH pair rule needs a large edge (~100 bp net per week-long pair) to be testable.
+
+### I-157 Dual-class share spread reversion, 15 US share-class pairs, real shares (family `share_class_pairs`, new; registered 2026-11-30 before any data look; Continue.Research manual, the user: "Pair research")
+Source: Rosenthal & Young 1990 (Royal Dutch / Shell parity breaks), Froot & Dabora 1999, Schultz & Shive 2010
+(dual-class mispricing and arbitrage; not opened yet: their effect size is not used, the guess below is Opus's).
+Label ADAPTATION. Venue M13 (real US shares, long-short). Not "traditional equity pairs" (RV15, statistical
+similarity): here both legs are claims on the same company, so the spread has a hard anchor.
+- **Mechanism (hypothesis):** both classes carry the same cash flows (votes aside); flow that hits one class only
+  (index weight differences, e.g. GOOG vs GOOGL, FOX vs FOXA; thin-class liquidity gaps) moves the log spread away
+  from its slow-moving voting premium, and arbitrageurs close it within days.
+- **Causal graph:** signal z (log spread vs 60-day mean) -> outcome (equal-notional pair return over the hold);
+  mechanism: transient one-class flow. Confounders: voting-premium shifts around control events (proxy: news days,
+  not measurable here; reported by pair), index rebalance days (proxy: third Friday of Mar / Jun / Sep / Dec, entries
+  reported by flag). No collider / mediator controls. **Placebo (implied absence):** entries delayed 5 trading days
+  earn less than on-time entries (report only).
+- **Pairs (frozen):** GOOG/GOOGL, BRK.A/BRK.B, FOX/FOXA, NWS/NWSA, LBRDA/LBRDK, UA/UAA, DISCA/DISCK, Z/ZG, BF.A/BF.B,
+  HEI/HEI.A, LEN/LEN.B, LSXMA/LSXMK, FWONA/FWONK, BATRA/BATRK, QRTEA/QRTEB (Alpaca SIP daily bars, `alpaca_1d`).
+- **Rule (frozen now):** s = ln(A close) - ln(B close) on days both trade; z over the 60 prior closes (sample sd);
+  enter when z crosses outside +-2.0 (short the rich class, long the cheap one, equal gross notional) at the next
+  day's open; exit at the first close where s crosses the frozen entry mean, or at the 10th close; one position per
+  pair. Pair return per unit gross = 0.5 x (long leg return - short leg return).
+- **Cost (A1):** per leg 2 fills x (Abdi-Ranaldo half-spread of that name, median over its development name-months,
+  + 1 bp slippage); pair cost = 0.5 x (leg A + leg B) + 0.5 bp borrow; doubled for the gate.
+- **Split:** development 2016-01 .. 2021-09-13; one test after (M13 registration: members = development, test;
+  forward not planned; d = 1.0 blind).
+- **Census first (return-blind):** entries, mean hold, cost, signal-free sd of the pair return over random windows of
+  the census hold lengths (per pair, pooled), M4 c = cost / sd (> 0.03 closes without a look), date clustering
+  (distinct entry weeks), pass chance at a halved guessed gross (guess 40 bp per trade, halved 20 bp). PARK if < 15 %.
+- **Verdict (one look, only if the census passes):** PASSED needs net > 0, t >= 3.0 on entry-week means, halves
+  2016-18 / 2019-21 both >= 25 % of the mean (M7), doubled cost > 0, without the 2 best trades > 0, >= 5 pairs net > 0.
