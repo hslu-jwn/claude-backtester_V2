@@ -22,6 +22,7 @@ symbol filter and runs written before a metric existed work too). Nothing is com
 
 from __future__ import annotations
 
+import csv
 import json
 import re
 from datetime import datetime
@@ -48,7 +49,7 @@ from backtester.strategy.registry import REGISTRY
 from backtester.ui import challenge_path_tab, prop_firm_card, trade_focus
 from backtester.ui.chart_config import price_digits
 from backtester.ui.layout import details, info, key_strip, page, tabs_below
-from backtester.ui.run_paths import run_folder
+from backtester.ui.run_paths import group_folder, is_group_run, run_folder
 from backtester.ui.theme import color as theme_color
 
 # a research variant's run folder: results/research/<id>/variants/<variant id> (Research page)
@@ -80,13 +81,22 @@ def list_runs(results_dir: Path = RESULTS_DIR) -> list[dict]:
     folder = Path(results_dir)
     if not folder.is_dir():
         return []
-    found = sorted((p for p in folder.iterdir() if (p / "summary.json").is_file()), reverse=True)
+    found = sorted(
+        (p for p in folder.iterdir() if (p / "summary.json").is_file() or is_group_run(p)),
+        reverse=True,
+    )
     # timestamped runs first (newest first), study folders after them in name order
     runs = [p for p in found if _TIMESTAMPED.match(p.name)] + [
         p for p in found if not _TIMESTAMPED.match(p.name)
     ]
     options = []
     for p in runs:
+        if is_group_run(p):
+            run = _read_json(p / "settings.json")["run"]
+            legs = ", ".join(run.get("legs", []))
+            label = f"{p.name} · {legs} · {run.get('start')} → {run.get('end')}"
+            options.append({"label": label, "value": p.name})
+            continue
         s = _read_json(p / "summary.json")
         if not s or "symbols" not in s:  # a Monte Carlo / study report folder is not a run
             continue
@@ -753,9 +763,110 @@ def tab_content(tab: str, trades: list[TradeRecord]):
     return overview(trades), (equity_payload(trades) if trades else None)
 
 
+GROUP_REFUSAL = "Pair run: the chart and risk tools do not support group runs yet (two-leg 2b-6)"
+GROUP_LEG_COLUMNS = (
+    "group_id", "symbol", "direction", "quantity", "weight", "entry_time", "exit_time",
+    "entry_fill", "exit_fill", "exit_reason", "net_r",
+)  # fmt: skip
+
+
+def _read_rows(path: Path) -> list[dict]:
+    try:
+        with open(path, newline="", encoding="utf-8") as f:
+            return list(csv.DictReader(f))
+    except OSError:
+        return []
+
+
+def _simple_table(columns, rows, row_class="") -> html.Table:
+    return html.Table(
+        [
+            html.Thead(html.Tr([html.Th(c) for c in columns])),
+            html.Tbody([html.Tr([html.Td(r) for r in row], className=row_class) for row in rows]),
+        ],
+        className="rs-table",
+    )
+
+
+def group_view(folder: Path) -> html.Div:
+    """Truthful group (pair) run page: summary, groups, legs, rejected, unresolved. The synthetic
+    "A/B" trades.csv rows are shown as groups only, never as chart trades. Spec: multi-symbol.md > UI."""
+    trades = read_trades(folder)
+    s = summarize(trades)
+    try:
+        unresolved = json.loads((folder / "unresolved.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        unresolved = []
+    rejected = _read_rows(folder / "rejected.csv")
+    run = _read_json(folder / "settings.json")["run"]
+    groups = [
+        (
+            t.reason.split(";")[0].removeprefix("group_id="),
+            t.symbol,
+            name(t.direction),
+            f"{t.entry_time:%Y-%m-%d %H:%M}",
+            f"{t.exit_time:%Y-%m-%d %H:%M}",
+            fmt_r(t.r_net),
+        )
+        for t in trades
+    ]
+    legs = [[r.get(c, "") for c in GROUP_LEG_COLUMNS] for r in _read_rows(folder / "group_legs.csv")]
+    cards = html.Div(
+        [
+            _card("Net R", fmt_r(s["net_r_net"]), f"gross {fmt_r(s['net_r_gross'])}",
+                  tone(s["net_r_net"])),
+            _card("Groups closed", str(s["trades"])),
+            _card("Groups unresolved", str(len(unresolved))),
+            _card("Groups rejected", str(len(rejected))),
+            _card("Win rate", fmt_pct(s["win_rate"]), "by net R"),
+            _card("Max drawdown", fmt_r(s["max_drawdown_r_net"], sign=False),
+                  f"gross {fmt_r(s['max_drawdown_r_gross'], sign=False)}"),
+        ],
+        className="rs-cards",
+    )  # fmt: skip
+    return html.Div(
+        [
+            html.H2(f"Pair run · {folder.name}", className="rs-title"),
+            html.Div(
+                f"Legs: {', '.join(run.get('legs', []))} · "
+                f"Days (UTC): {run.get('start')} → {run.get('end')}"
+            ),
+            html.Div(GROUP_REFUSAL, className="rs-empty"),
+            cards,
+            html.Div(
+                f"{len(unresolved)} unresolved group(s) are open exposure, not results.",
+                className="rs-notes",
+            ),
+            html.Div("Groups (one row per closed group, net R of the whole pair)",
+                     className="rs-section-title"),
+            _simple_table(("Group", "Legs", "First leg", "Entry (UTC)", "Exit (UTC)", "R net"), groups),
+            html.Div("Legs", className="rs-section-title"),
+            _simple_table(GROUP_LEG_COLUMNS, legs, "rs-leg-row"),
+            html.Div("Rejected groups", className="rs-section-title"),
+            _simple_table(("group_id", "reason"), [[r["group_id"], r["reason"]] for r in rejected])
+            if rejected
+            else html.Div("None.", className="rs-empty"),
+        ],
+        className="rs-body",
+    )  # fmt: skip
+
+
 def layout(run_id: str, results_dir: Path = RESULTS_DIR) -> html.Div:
     folder = run_folder(run_id, results_dir)
     runs = list_runs(results_dir)
+    if folder is None and (gfolder := group_folder(run_id, results_dir)):
+        return html.Div(
+            [
+                html.Div(
+                    [dcc.Dropdown(id="rs-run", options=runs, value=run_id, clearable=False,
+                                  searchable=True, className="rs-run")],
+                    className="tb-bar tb-top",
+                ),
+                group_view(gfolder),
+                dcc.Store(id="rs-run-id", data=run_id),
+            ],
+            className="rs-page",
+        )  # fmt: skip
     selector = dcc.Dropdown(
         id="rs-run",
         options=runs,

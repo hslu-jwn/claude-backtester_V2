@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
@@ -24,3 +25,20 @@ def run_folder(run_id: str, results_dir: Path = RESULTS_DIR) -> Path | None:
         return None
     folder = Path(results_dir) / run_id
     return folder if (folder / "summary.json").is_file() else None
+
+
+def is_group_run(folder: Path) -> bool:
+    """True for a group (pair) run folder: settings.json has run.mode == "group"."""
+    try:
+        run = json.loads((Path(folder) / "settings.json").read_text(encoding="utf-8")).get("run")
+    except (OSError, ValueError, AttributeError):
+        return False
+    return isinstance(run, dict) and run.get("mode") == "group"
+
+
+def group_folder(run_id: str, results_dir: Path = RESULTS_DIR) -> Path | None:
+    """A group run's folder (they have no summary.json, so `run_folder` never returns them)."""
+    if not _RUN_ID.fullmatch(run_id or "") or run_id in (".", ".."):
+        return None
+    folder = Path(results_dir) / run_id
+    return folder if is_group_run(folder) else None
