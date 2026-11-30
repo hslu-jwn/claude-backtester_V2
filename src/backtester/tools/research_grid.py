@@ -35,8 +35,9 @@ from dataclasses import dataclass, field
 from datetime import date, time
 from pathlib import Path
 
-from backtester.runner import RunSettings
-from backtester.settings import Leaf, SettingsError, leaves, settings_from_values
+from backtester.runner import RunSettings, jsonable
+from backtester.settings import Leaf, SettingsError, _build, _walk, leaves, settings_from_values
+from backtester.strategy import registry
 from backtester.strategy.registry import REGISTRY, default_config
 
 TOP_LEVEL = (
@@ -153,8 +154,21 @@ def _name_of(leaf: Leaf) -> str:
     return leaf.path if _shared(leaf) else leaf.path.removeprefix("strategy.")
 
 
+def _group_leaves(config) -> list[Leaf]:
+    out: list[Leaf] = []
+    _walk(config, type(config), "", "", out)
+    return out
+
+
+def is_group(strategy: str) -> bool:
+    return strategy in registry.GROUP_REGISTRY
+
+
 def _leaf_table(strategy: str) -> dict[str, Leaf]:
-    """{setting name: leaf} for the strategy's config and the shared run settings."""
+    """{setting name: leaf} for the strategy's config and the shared run settings (a group
+    strategy: its own config only, the legs' costs and detectors are not swept)."""
+    if is_group(strategy):
+        return {leaf.path: leaf for leaf in _group_leaves(registry.group_default_config(strategy))}
     base = RunSettings(strategy=default_config(strategy))
     return {_name_of(leaf): leaf for leaf in leaves(base)}
 
@@ -303,9 +317,17 @@ def load_grid(path: Path | str, config: ResearchConfig | None = None) -> GridSpe
     strategy = data.get("strategy")
     if not isinstance(data.get("idea", ""), str):
         raise GridError("idea must be text")
-    if strategy not in REGISTRY:
-        raise GridError(f"strategy {strategy!r} is not registered (known: {', '.join(REGISTRY)})")
+    if strategy not in REGISTRY and not is_group(strategy):
+        known = ", ".join([*REGISTRY, *registry.GROUP_REGISTRY])
+        raise GridError(f"strategy {strategy!r} is not registered (known: {known})")
     symbols = data.get("symbols")
+    if is_group(strategy):
+        legs = registry.make_group_strategy(registry.group_default_config(strategy)).legs
+        if symbols is not None and (
+            not isinstance(symbols, list) or tuple(str(s).upper() for s in symbols) != legs
+        ):
+            raise GridError(f"symbols must equal the legs of {strategy}: {list(legs)}")
+        symbols = list(legs)
     if (
         not isinstance(symbols, list)
         or not symbols
@@ -459,6 +481,8 @@ def family_variants(spec: GridSpec):
 
 
 def resolved_values(spec: GridSpec, variant: Variant) -> dict:
+    if is_group(spec.strategy):
+        return {leaf.path: leaf.default for leaf in _group_leaves(variant_settings(spec, variant))}
     return {_name_of(leaf): leaf.default for leaf in leaves(variant_settings(spec, variant))}
 
 
@@ -467,7 +491,20 @@ def resolved_key(spec: GridSpec, variant: Variant) -> str:
 
 
 def variant_settings(spec: GridSpec, variant: Variant) -> RunSettings:
-    """The run settings of a variant: the strategy's spec defaults with `overrides` applied."""
+    """The run settings of a variant: the strategy's spec defaults with `overrides` applied (a
+    group strategy: its config)."""
+    if is_group(spec.strategy):
+        data = jsonable(registry.group_default_config(spec.strategy))
+        for name, value in variant.overrides.items():
+            *parents, last = name.split(".")
+            node = data
+            for p in parents:
+                node = node[p]
+            node[last] = value
+        try:
+            return _build(type(registry.group_default_config(spec.strategy)), data)
+        except SettingsError as e:
+            raise GridError(f"variant {variant.name}: {e}") from e
     table = _leaf_table(spec.strategy)
     values = {table[name].path: value for name, value in variant.overrides.items()}
     base = RunSettings(strategy=default_config(spec.strategy))
@@ -527,6 +564,8 @@ def grid_id(spec: GridSpec, variants: list[Variant]) -> str:
     ]
     if spec.submission is not None:
         identity.append(spec.submission)
+    if is_group(spec.strategy):  # a changed group config is a new grid; single grids unchanged
+        identity.append(jsonable(registry.group_default_config(spec.strategy)))
     key = json.dumps(identity, sort_keys=True, default=str)
     digest = hashlib.sha1(key.encode("utf-8")).hexdigest()[:ID_HASH_LENGTH]
     safe = re.sub(r"[^A-Za-z0-9_.-]", "-", spec.name)

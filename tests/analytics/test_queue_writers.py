@@ -4,6 +4,7 @@ import multiprocessing as mp
 import time
 from datetime import UTC, date, datetime
 from pathlib import Path
+from types import SimpleNamespace
 
 from backtester.analytics.trial_log import append, count_only
 
@@ -51,7 +52,7 @@ def grid_worker(root):
     from backtester.tools import research
 
     root = Path(root)
-    research.load_grid = lambda *args: object()
+    research.load_grid = lambda *args: SimpleNamespace(strategy="fake")  # not a pair grid
     research.expand = lambda spec: ([], 1, False)
     research.grid_id = lambda *args: "same-grid"
 

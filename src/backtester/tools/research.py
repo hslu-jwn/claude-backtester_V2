@@ -76,6 +76,7 @@ from backtester.runner import (
     run_backtests,
     write_results,
 )
+from backtester.strategy import registry
 from backtester.strategy.base import MarketAwareStrategy, UnsupportedSymbolError
 from backtester.strategy.registry import make_strategy
 from backtester.tools import (
@@ -669,7 +670,8 @@ def _variant_row(spec: GridSpec, data: dict, sc_cfg: ScorecardConfig) -> dict:
 def _test_row(
     spec: GridSpec,
     chosen: dict,
-    result: RunResult,
+    trades: Sequence,
+    costs,
     test_start: date,
     test_end: date,
     run_number: int,
@@ -677,14 +679,7 @@ def _test_row(
     dev_rows: list[dict],
     sc_cfg: ScorecardConfig,
 ) -> dict:
-    trades = result.trades
-    card = scorecard(
-        trades,
-        sc_cfg,
-        test_start,
-        test_end,
-        costs=variant_settings(spec, Variant("", "", chosen["overrides"])).engine.costs,
-    )
+    card = scorecard(trades, sc_cfg, test_start, test_end, costs=costs)
     r_net = [t.r_net for t in trades]
     stats = trade_stats(r_net)  # per-trade: the mean R shown in the verdict only
     n_variants = len(dev_rows)
@@ -772,6 +767,14 @@ def run_research(
     folder = results_dir / "research" / rid
     # Every report/variant/resume write for this grid shares one transaction lock.
     # Distinct grids can still run concurrently. Spec: research-runner.md > Job queue.
+    if spec.strategy in registry.GROUP_REGISTRY:  # pair grids: own path, tools/group_research.py
+        from backtester.tools import group_research
+
+        with file_lock(results_dir / ".locks" / "research" / f"{rid}.lock"):
+            return group_research.run_group_research(
+                spec, variants, size, sampled, rid, folder, cfg, results_dir,
+                retest=retest, dev_only=dev_only, sources=sources, log=log,
+            )  # fmt: skip
     with (
         file_lock(results_dir / ".locks" / "research" / f"{rid}.lock"),
         news_diagnostics.research_calendars([variant_settings(spec, v) for v in variants], folder),
@@ -1225,8 +1228,8 @@ def _run_research_locked(
     run_number = _holdout_number(spec, test_info, trials)
     is_retest = run_number > 1
     row = _test_row(
-        spec, chosen | {"variant_id": best["variant_id"], "variant": best["variant"]}, result,
-        cfg.cutoff, last, run_number, run_folder, rows, sc_cfg,
+        spec, chosen | {"variant_id": best["variant_id"], "variant": best["variant"]},
+        result.trades, settings.engine.costs, cfg.cutoff, last, run_number, run_folder, rows, sc_cfg,
     )  # fmt: skip
     if spec.grids:
         row["family"] = next(v.family for v in variants if v.id == best["variant_id"])

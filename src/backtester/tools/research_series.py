@@ -11,7 +11,10 @@ from backtester.analytics.trial_log import append, make_record, read_all
 from backtester.filelock import file_lock
 
 
-def ensure(folder, start, end, sources, trials, record_args, *, trades=None, reader=None, note=""):
+def ensure(
+    folder, start, end, sources, trials, record_args, *, trades=None, reader=None, note="",
+    mtm=None,
+):
     """Save missing series and attach its link, preserving existing trial statistics."""
     lock_dir = trials.parent / ".locks" / "series" / folder.relative_to(trials.parent)
     with file_lock(lock_dir / "daily.csv.lock"):
@@ -25,10 +28,11 @@ def ensure(folder, start, end, sources, trials, record_args, *, trades=None, rea
             trades=trades,
             reader=reader,
             note=note,
+            mtm=mtm,
         )
 
 
-def _ensure(folder, start, end, sources, trials, record_args, *, trades, reader, note):
+def _ensure(folder, start, end, sources, trials, record_args, *, trades, reader, note, mtm):
     path = folder / "daily.csv"
     series = path.relative_to(trials.parent).as_posix()
     # Identity has no dependence on statistics; empty trades suffice for the lookup.
@@ -40,7 +44,7 @@ def _ensure(folder, start, end, sources, trials, record_args, *, trades, reader,
     if rewritten:
         if trades is None:
             trades = reader(folder)
-        mtm, position = daily_net_r_mtm(trades, start, end, sources)
+        mtm_r, position = (mtm or daily_net_r_mtm)(trades, start, end, sources)
         booked = daily_net_r(trades, start, end)
         # Replace only after a complete write; interrupted reporting must be resumable.
         temp_dir = trials.parent / ".locks" / "series" / folder.relative_to(trials.parent)
@@ -50,7 +54,7 @@ def _ensure(folder, start, end, sources, trials, record_args, *, trades, reader,
             with os.fdopen(fd, "w", encoding="utf-8", newline="") as stream:
                 writer = csv.writer(stream)
                 writer.writerow(("date", "net_r_exit_booked", "net_r_mtm", "position"))
-                writer.writerows(zip(weekdays(start, end), booked, mtm, position, strict=True))
+                writer.writerows(zip(weekdays(start, end), booked, mtm_r, position, strict=True))
             os.replace(name, path)
         finally:
             Path(name).unlink(missing_ok=True)
